@@ -1,0 +1,36 @@
+name: Render DashLead Promo Video
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render DashLeadPromo MP4
+        run: npx remotion render DashLeadPromo out/dashlead-promo.mp4 --codec=h264 --pixel-format=yuv420p
+
+      - name: Upload rendered video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashlead-promo
+          path: out/dashlead-promo.mp4
