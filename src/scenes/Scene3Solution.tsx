@@ -17,6 +17,30 @@ import {
 import { DISPLAY_FONT, MONO_FONT } from "../fonts";
 import { COLORS } from "../theme";
 
+const LiveWaveform: React.FC = () => {
+  const frame = useCurrentFrame();
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 4, height: 22 }}>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const wave = (Math.sin(frame * 0.24 + i * 1.15) + 1) * 0.5;
+        const barHeight = Math.round(7 + wave * 15);
+        return (
+          <div
+            key={i}
+            style={{
+              width: 4,
+              height: barHeight,
+              borderRadius: 999,
+              backgroundColor: COLORS.blueBright,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
 const TypingDots: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -40,8 +64,8 @@ const TypingDots: React.FC = () => {
         display: "flex",
         alignItems: "center",
         gap: 10,
-        backgroundColor: "rgba(16, 185, 129, 0.16)",
-        border: "1.5px solid rgba(16, 185, 129, 0.4)",
+        backgroundColor: "rgba(37, 99, 235, 0.16)",
+        border: "1px solid rgba(0, 180, 255, 0.45)",
         borderRadius: "24px 24px 6px 24px",
         padding: "18px 26px",
         opacity: interpolate(entry, [0, 1], [0, 1]),
@@ -59,7 +83,7 @@ const TypingDots: React.FC = () => {
               width: 12,
               height: 12,
               borderRadius: "50%",
-              backgroundColor: COLORS.emeraldBright,
+              backgroundColor: COLORS.blueBright,
               opacity: dotOpacity,
               translate: `0px ${dotY}px`,
             }}
@@ -74,42 +98,36 @@ const Scene3SolutionInner: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  // Phone frame slides in
   const phoneSpring = spring({
     frame,
     fps,
     config: { damping: 16, stiffness: 170, mass: 0.85 },
   });
 
-  // Incoming missed call notification banner
   const notifSpring = spring({
     frame: frame - Math.round(0.75 * fps),
     fps,
     config: { damping: 14, stiffness: 220, mass: 0.7 },
   });
 
-  // AI WhatsApp message bubble
   const aiMsgSpring = spring({
     frame: frame - Math.round(2.38 * fps),
     fps,
     config: { damping: 14, stiffness: 210, mass: 0.7 },
   });
 
-  // Customer reply bubble
   const replySpring = spring({
     frame: frame - Math.round(3.45 * fps),
     fps,
     config: { damping: 15, stiffness: 210, mass: 0.7 },
   });
 
-  // AI quote confirmation bubble
   const aiQuoteSpring = spring({
     frame: frame - Math.round(4.15 * fps),
     fps,
     config: { damping: 14, stiffness: 210, mass: 0.7 },
   });
 
-  // Auto-captured job card pops in
   const jobCardSpring = spring({
     frame: frame - Math.round(4.95 * fps),
     fps,
@@ -150,39 +168,32 @@ const Scene3SolutionInner: React.FC = () => {
         scale: `${exitScale}`,
       }}
     >
-      {/* Top banner */}
+      {/* Top banner: Electric Blue active AI Receptionist badge + live waveform */}
       <Interactive.Div
         name="Solution header"
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 14,
-          backgroundColor: "rgba(16, 185, 129, 0.12)",
-          border: "1.5px solid rgba(16, 185, 129, 0.4)",
+          gap: 16,
+          backgroundColor: "rgba(37, 99, 235, 0.16)",
+          border: "1px solid rgba(0, 180, 255, 0.5)",
           borderRadius: 999,
-          padding: "12px 26px",
+          padding: "14px 28px",
+          boxShadow: `0 12px 32px rgba(37, 99, 235, 0.2), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
           opacity: interpolate(phoneSpring, [0, 0.5, 1], [0, 1, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
         }}
       >
-        <div
-          style={{
-            width: 12,
-            height: 12,
-            borderRadius: "50%",
-            backgroundColor: COLORS.emerald,
-            boxShadow: `0 0 16px ${COLORS.emerald}`,
-          }}
-        />
+        <LiveWaveform />
         <span
           style={{
             fontFamily: DISPLAY_FONT,
             fontSize: 28,
             fontWeight: 700,
             letterSpacing: "-0.01em",
-            color: COLORS.emeraldBright,
+            color: COLORS.white,
           }}
         >
           24/7 AI Receptionist Answered
@@ -198,14 +209,13 @@ const Scene3SolutionInner: React.FC = () => {
           flex: 1,
           backgroundColor: COLORS.surface,
           borderRadius: 56,
-          border: "2.5px solid rgba(255, 255, 255, 0.14)",
+          border: `1px solid ${COLORS.surfaceBorder}`,
           padding: "32px 34px 36px",
           display: "flex",
           flexDirection: "column",
-          gap: 26,
+          gap: 24,
           overflow: "hidden",
-          boxShadow:
-            "0 40px 100px rgba(0, 0, 0, 0.75), 0 0 80px rgba(16, 185, 129, 0.12)",
+          boxShadow: `0 40px 100px rgba(0, 0, 0, 0.78), 0 0 80px rgba(37, 99, 235, 0.14), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
           translate: `0px ${interpolate(phoneSpring, [0, 1], [220, 0])}px`,
           opacity: interpolate(phoneSpring, [0, 0.3, 1], [0, 1, 1], {
             extrapolateLeft: "clamp",
@@ -249,7 +259,7 @@ const Scene3SolutionInner: React.FC = () => {
                   borderRadius: 16,
                   overflow: "hidden",
                   backgroundColor: COLORS.white,
-                  border: "1.5px solid rgba(255, 255, 255, 0.25)",
+                  border: "1px solid rgba(255, 255, 255, 0.24)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -283,27 +293,40 @@ const Scene3SolutionInner: React.FC = () => {
                   style={{
                     fontFamily: MONO_FONT,
                     fontSize: 20,
-                    color: COLORS.emeraldBright,
+                    fontWeight: 600,
+                    color: COLORS.blueBright,
                   }}
                 >
-                  AI AUTO-PILOT • ON
+                  AI RECEPTIONIST • ACTIVE
                 </span>
               </div>
             </div>
             <div
               style={{
-                backgroundColor: "rgba(16, 185, 129, 0.14)",
-                border: "1px solid rgba(16, 185, 129, 0.4)",
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                backgroundColor: "rgba(37, 99, 235, 0.18)",
+                border: "1px solid rgba(0, 180, 255, 0.5)",
                 borderRadius: 999,
                 padding: "10px 20px",
               }}
             >
+              <div
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  backgroundColor: COLORS.blueBright,
+                  boxShadow: `0 0 10px ${COLORS.blueBright}`,
+                }}
+              />
               <span
                 style={{
                   fontFamily: MONO_FONT,
                   fontSize: 20,
                   fontWeight: 700,
-                  color: COLORS.emeraldBright,
+                  color: COLORS.blueBright,
                 }}
               >
                 LIVE
@@ -316,7 +339,7 @@ const Scene3SolutionInner: React.FC = () => {
         <div
           style={{
             backgroundColor: COLORS.bg,
-            border: "1.5px solid rgba(239, 68, 68, 0.55)",
+            border: "1px solid rgba(255, 122, 0, 0.55)",
             borderRadius: 26,
             padding: "22px 26px",
             display: "flex",
@@ -328,7 +351,7 @@ const Scene3SolutionInner: React.FC = () => {
             }),
             translate: `0px ${interpolate(notifSpring, [0, 1], [-48, 0])}px`,
             scale: `${interpolate(notifSpring, [0, 1], [0.92, 1])}`,
-            boxShadow: "0 14px 36px rgba(239, 68, 68, 0.16)",
+            boxShadow: `0 14px 36px rgba(255, 122, 0, 0.16), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -337,13 +360,14 @@ const Scene3SolutionInner: React.FC = () => {
                 width: 56,
                 height: 56,
                 borderRadius: 16,
-                backgroundColor: "rgba(239, 68, 68, 0.16)",
+                backgroundColor: "rgba(255, 122, 0, 0.16)",
+                border: "1px solid rgba(255, 122, 0, 0.4)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <PhoneMissedIcon size={28} color={COLORS.red} />
+              <PhoneMissedIcon size={28} color={COLORS.orange} />
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               <span
@@ -372,10 +396,14 @@ const Scene3SolutionInner: React.FC = () => {
               fontFamily: MONO_FONT,
               fontSize: 20,
               fontWeight: 700,
-              color: COLORS.amberBright,
+              color: COLORS.amber,
+              backgroundColor: "rgba(245, 158, 11, 0.14)",
+              border: "1px solid rgba(245, 158, 11, 0.45)",
+              borderRadius: 999,
+              padding: "6px 14px",
             }}
           >
-            TRIGGERED
+            URGENT
           </span>
         </div>
 
@@ -386,14 +414,15 @@ const Scene3SolutionInner: React.FC = () => {
             backgroundColor: COLORS.bg,
             border: `1px solid ${COLORS.surfaceBorder}`,
             borderRadius: 30,
-            padding: "28px 26px",
+            padding: "26px 26px",
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            gap: 20,
+            gap: 18,
+            boxShadow: `inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <div
               style={{
                 display: "flex",
@@ -402,13 +431,13 @@ const Scene3SolutionInner: React.FC = () => {
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <WhatsAppIcon size={26} color={COLORS.emeraldBright} />
+                <WhatsAppIcon size={26} color={COLORS.blueBright} />
                 <span
                   style={{
                     fontFamily: MONO_FONT,
                     fontSize: 21,
                     fontWeight: 700,
-                    color: COLORS.emeraldBright,
+                    color: COLORS.blueBright,
                     letterSpacing: "0.05em",
                   }}
                 >
@@ -419,7 +448,7 @@ const Scene3SolutionInner: React.FC = () => {
                 style={{
                   fontFamily: MONO_FONT,
                   fontSize: 19,
-                  color: COLORS.textMuted,
+                  color: COLORS.textSecondary,
                 }}
               >
                 AUTO-QUALIFYING
@@ -433,10 +462,10 @@ const Scene3SolutionInner: React.FC = () => {
               style={{
                 alignSelf: "flex-end",
                 maxWidth: "90%",
-                backgroundColor: "#0F2E24",
-                border: "1.5px solid rgba(16, 185, 129, 0.5)",
+                backgroundColor: "rgba(37, 99, 235, 0.16)",
+                border: "1px solid rgba(0, 180, 255, 0.5)",
                 borderRadius: "28px 28px 6px 28px",
-                padding: "24px 28px",
+                padding: "22px 26px",
                 display: "flex",
                 flexDirection: "column",
                 gap: 10,
@@ -452,7 +481,7 @@ const Scene3SolutionInner: React.FC = () => {
               <span
                 style={{
                   fontFamily: DISPLAY_FONT,
-                  fontSize: 34,
+                  fontSize: 33,
                   fontWeight: 600,
                   lineHeight: 1.32,
                   color: COLORS.white,
@@ -465,7 +494,7 @@ const Scene3SolutionInner: React.FC = () => {
                   alignSelf: "flex-end",
                   fontFamily: MONO_FONT,
                   fontSize: 19,
-                  color: COLORS.emeraldBright,
+                  color: COLORS.blueBright,
                 }}
               >
                 DashLead AI • 14:22 ✓✓
@@ -476,9 +505,9 @@ const Scene3SolutionInner: React.FC = () => {
             <div
               style={{
                 alignSelf: "flex-start",
-                maxWidth: "86%",
-                backgroundColor: COLORS.surfaceElevated,
-                border: `1px solid ${COLORS.surfaceBorderStrong}`,
+                maxWidth: "88%",
+                backgroundColor: COLORS.surface,
+                border: `1px solid ${COLORS.surfaceBorder}`,
                 borderRadius: "28px 28px 28px 6px",
                 padding: "22px 26px",
                 display: "flex",
@@ -508,7 +537,7 @@ const Scene3SolutionInner: React.FC = () => {
                 style={{
                   fontFamily: MONO_FONT,
                   fontSize: 19,
-                  color: COLORS.textMuted,
+                  color: COLORS.textSecondary,
                 }}
               >
                 Caller • 14:23
@@ -520,8 +549,8 @@ const Scene3SolutionInner: React.FC = () => {
               style={{
                 alignSelf: "flex-end",
                 maxWidth: "88%",
-                backgroundColor: "#0F2E24",
-                border: "1.5px solid rgba(16, 185, 129, 0.5)",
+                backgroundColor: "rgba(16, 185, 129, 0.14)",
+                border: "1px solid rgba(16, 185, 129, 0.5)",
                 borderRadius: "28px 28px 6px 28px",
                 padding: "22px 26px",
                 display: "flex",
@@ -552,7 +581,7 @@ const Scene3SolutionInner: React.FC = () => {
                   alignSelf: "flex-end",
                   fontFamily: MONO_FONT,
                   fontSize: 19,
-                  color: COLORS.emeraldBright,
+                  color: COLORS.emerald,
                 }}
               >
                 DashLead AI • 14:23 ✓✓
@@ -575,25 +604,48 @@ const Scene3SolutionInner: React.FC = () => {
               }),
             }}
           >
-            {["Job: Urgent Callout", "Area: Cape Town", "Quote: R4,200"].map(
-              (chip) => (
-                <span
-                  key={chip}
-                  style={{
-                    fontFamily: MONO_FONT,
-                    fontSize: 19,
-                    fontWeight: 600,
-                    color: COLORS.emeraldBright,
-                    backgroundColor: "rgba(16, 185, 129, 0.1)",
-                    border: "1px solid rgba(16, 185, 129, 0.3)",
-                    borderRadius: 999,
-                    padding: "8px 16px",
-                  }}
-                >
-                  ✓ {chip}
-                </span>
-              )
-            )}
+            <span
+              style={{
+                fontFamily: MONO_FONT,
+                fontSize: 19,
+                fontWeight: 600,
+                color: COLORS.orange,
+                backgroundColor: "rgba(255, 122, 0, 0.12)",
+                border: "1px solid rgba(255, 122, 0, 0.38)",
+                borderRadius: 999,
+                padding: "8px 16px",
+              }}
+            >
+              ✓ Urgent Callout
+            </span>
+            <span
+              style={{
+                fontFamily: MONO_FONT,
+                fontSize: 19,
+                fontWeight: 600,
+                color: COLORS.blueBright,
+                backgroundColor: "rgba(0, 180, 255, 0.12)",
+                border: "1px solid rgba(0, 180, 255, 0.35)",
+                borderRadius: 999,
+                padding: "8px 16px",
+              }}
+            >
+              ✓ Cape Town
+            </span>
+            <span
+              style={{
+                fontFamily: MONO_FONT,
+                fontSize: 19,
+                fontWeight: 600,
+                color: COLORS.emerald,
+                backgroundColor: "rgba(16, 185, 129, 0.12)",
+                border: "1px solid rgba(16, 185, 129, 0.35)",
+                borderRadius: 999,
+                padding: "8px 16px",
+              }}
+            >
+              ✓ Quote: R4,200
+            </span>
           </div>
         </div>
 
@@ -602,13 +654,13 @@ const Scene3SolutionInner: React.FC = () => {
           name="Auto-captured job card"
           style={{
             backgroundColor: COLORS.surfaceElevated,
-            border: "2px solid rgba(16, 185, 129, 0.65)",
+            border: "1px solid rgba(16, 185, 129, 0.65)",
             borderRadius: 30,
             padding: "28px 30px",
             display: "flex",
             flexDirection: "column",
             gap: 18,
-            boxShadow: "0 20px 50px rgba(16, 185, 129, 0.2)",
+            boxShadow: `0 20px 50px rgba(16, 185, 129, 0.18), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
             opacity: interpolate(jobCardSpring, [0, 0.25, 1], [0, 1, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
@@ -631,21 +683,21 @@ const Scene3SolutionInner: React.FC = () => {
                   fontFamily: MONO_FONT,
                   fontSize: 21,
                   fontWeight: 700,
-                  color: COLORS.emeraldBright,
+                  color: COLORS.emerald,
                   letterSpacing: "0.06em",
                 }}
               >
-                AUTO-CAPTURED JOB
+                QUOTE SENT
               </span>
             </div>
             <span
               style={{
                 fontFamily: MONO_FONT,
-                fontSize: 22,
+                fontSize: 21,
                 fontWeight: 700,
-                color: COLORS.amberBright,
-                backgroundColor: "rgba(245, 158, 11, 0.14)",
-                border: "1px solid rgba(245, 158, 11, 0.45)",
+                color: COLORS.blueBright,
+                backgroundColor: "rgba(37, 99, 235, 0.18)",
+                border: "1px solid rgba(0, 180, 255, 0.45)",
                 borderRadius: 999,
                 padding: "6px 16px",
               }}
@@ -681,7 +733,7 @@ const Scene3SolutionInner: React.FC = () => {
                 fontFamily: MONO_FONT,
                 fontSize: 24,
                 fontWeight: 700,
-                color: COLORS.emeraldBright,
+                color: COLORS.emerald,
               }}
             >
               Est. Value: R4,200

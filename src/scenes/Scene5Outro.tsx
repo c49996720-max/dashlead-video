@@ -1,5 +1,6 @@
 import type React from "react";
 import {
+  Easing,
   Img,
   Interactive,
   interpolate,
@@ -8,85 +9,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { WhatsAppIcon } from "../components/Icons";
-import { DISPLAY_FONT, MONO_FONT } from "../fonts";
+import { DISPLAY_FONT } from "../fonts";
 import { COLORS } from "../theme";
-
-const PulsingCTAPill: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  const ctaEnter = spring({
-    frame: frame - Math.round(0.85 * fps),
-    fps,
-    config: { damping: 14, stiffness: 200, mass: 0.75 },
-  });
-
-  // Smooth deterministic pulse once visible
-  const pulsePhase = Math.max(0, frame - Math.round(1.3 * fps));
-  const wave = (Math.sin(pulsePhase * 0.14) + 1) * 0.5; // 0..1
-  const breatheScale = 1 + wave * 0.035;
-  const ringScale = 1 + wave * 0.14;
-  const ringOpacity = interpolate(wave, [0, 1], [0.55, 0.08]);
-
-  return (
-    <div
-      style={{
-        position: "relative",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        opacity: interpolate(ctaEnter, [0, 0.3, 1], [0, 1, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        }),
-        translate: `0px ${interpolate(ctaEnter, [0, 1], [48, 0])}px`,
-        scale: `${interpolate(ctaEnter, [0, 1], [0.85, 1]) * breatheScale}`,
-      }}
-    >
-      {/* Pulsing outer ring */}
-      <div
-        style={{
-          position: "absolute",
-          inset: -10,
-          borderRadius: 999,
-          border: `3px solid ${COLORS.emeraldBright}`,
-          opacity: ringOpacity,
-          scale: `${ringScale}`,
-        }}
-      />
-
-      {/* CTA Pill */}
-      <div
-        style={{
-          position: "relative",
-          background: "linear-gradient(135deg, #34D399 0%, #10B981 100%)",
-          borderRadius: 999,
-          padding: "30px 44px",
-          display: "flex",
-          alignItems: "center",
-          gap: 18,
-          boxShadow:
-            "0 24px 60px rgba(16, 185, 129, 0.42), inset 0 2px 0 rgba(255,255,255,0.4)",
-        }}
-      >
-        <WhatsAppIcon size={36} color="#06130E" />
-        <span
-          style={{
-            fontFamily: DISPLAY_FONT,
-            fontSize: 34,
-            fontWeight: 800,
-            letterSpacing: "-0.02em",
-            color: "#06130E",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Message us on WhatsApp to test it
-        </span>
-      </div>
-    </div>
-  );
-};
 
 const Scene5OutroInner: React.FC = () => {
   const frame = useCurrentFrame();
@@ -95,19 +19,19 @@ const Scene5OutroInner: React.FC = () => {
   const logoSpring = spring({
     frame,
     fps,
-    config: { damping: 14, stiffness: 190, mass: 0.75 },
+    config: { damping: 14, stiffness: 185, mass: 0.8 },
   });
 
-  const headlineSpring = spring({
-    frame: frame - Math.round(0.35 * fps),
+  const wordmarkSpring = spring({
+    frame: frame - Math.round(0.14 * fps),
     fps,
-    config: { damping: 15, stiffness: 190, mass: 0.8 },
+    config: { damping: 16, stiffness: 195, mass: 0.8 },
   });
 
-  const urlSpring = spring({
-    frame: frame - Math.round(1.25 * fps),
-    fps,
-    config: { damping: 18, stiffness: 180 },
+  const glowOpacity = interpolate(frame, [0, Math.round(0.8 * fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.16, 1, 0.3, 1),
   });
 
   return (
@@ -115,43 +39,56 @@ const Scene5OutroInner: React.FC = () => {
       style={{
         position: "absolute",
         inset: 0,
-        padding: "140px 84px 140px",
+        backgroundColor: COLORS.bg,
         display: "flex",
-        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: 64,
-        textAlign: "center",
+        overflow: "hidden",
       }}
     >
-      {/* DashLead Logo Lockup */}
-      <Interactive.Div
-        name="DashLead logo lockup"
+      {/* Subtle blue / green / orange ambient glow behind the centered lockup */}
+      <div
         style={{
+          position: "absolute",
+          inset: 0,
+          opacity: glowOpacity,
+          pointerEvents: "none",
+          background:
+            "radial-gradient(circle at 36% 50%, rgba(37, 99, 235, 0.18) 0%, transparent 38%), radial-gradient(circle at 52% 52%, rgba(16, 185, 129, 0.13) 0%, transparent 40%), radial-gradient(circle at 66% 50%, rgba(255, 122, 0, 0.13) 0%, transparent 38%)",
+        }}
+      />
+
+      {/* Clean centered horizontal brand lockup */}
+      <Interactive.Div
+        name="DashLead brand splash lockup"
+        style={{
+          position: "relative",
           display: "flex",
+          flexDirection: "row",
           alignItems: "center",
-          gap: 24,
-          opacity: interpolate(logoSpring, [0, 0.35, 1], [0, 1, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          scale: `${interpolate(logoSpring, [0, 1], [0.8, 1])}`,
-          translate: `0px ${interpolate(logoSpring, [0, 1], [40, 0])}px`,
+          justifyContent: "center",
+          gap: 32,
         }}
       >
         <div
           style={{
-            width: 108,
-            height: 108,
-            borderRadius: 28,
+            width: 132,
+            height: 132,
+            borderRadius: 32,
             overflow: "hidden",
             backgroundColor: COLORS.white,
-            border: "2px solid rgba(255, 255, 255, 0.28)",
-            boxShadow: "0 16px 42px rgba(16, 185, 129, 0.25)",
+            border: `1px solid rgba(255, 255, 255, 0.22)`,
+            boxShadow:
+              "0 24px 64px rgba(0, 0, 0, 0.65), 0 0 48px rgba(0, 180, 255, 0.22)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0,
+            opacity: interpolate(logoSpring, [0, 0.35, 1], [0, 1, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }),
+            scale: `${interpolate(logoSpring, [0, 1], [0.76, 1])}`,
           }}
         >
           <Img
@@ -165,65 +102,23 @@ const Scene5OutroInner: React.FC = () => {
             }}
           />
         </div>
+
         <span
           style={{
             fontFamily: DISPLAY_FONT,
-            fontSize: 64,
+            fontSize: 98,
             fontWeight: 800,
-            letterSpacing: "-0.04em",
+            lineHeight: 1,
+            letterSpacing: "-0.045em",
             color: COLORS.white,
+            opacity: interpolate(wordmarkSpring, [0, 0.35, 1], [0, 1, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }),
+            translate: `${interpolate(wordmarkSpring, [0, 1], [28, 0])}px 0px`,
           }}
         >
           DashLead
-        </span>
-      </Interactive.Div>
-
-      {/* Bold Centered Headline */}
-      <Interactive.Div
-        name="Outro headline"
-        style={{
-          fontFamily: DISPLAY_FONT,
-          fontSize: 98,
-          fontWeight: 800,
-          lineHeight: 1.06,
-          letterSpacing: "-0.045em",
-          color: COLORS.white,
-          opacity: interpolate(headlineSpring, [0, 0.35, 1], [0, 1, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          translate: `0px ${interpolate(headlineSpring, [0, 1], [56, 0])}px`,
-        }}
-      >
-        Stop losing jobs to{" "}
-        <span style={{ color: COLORS.emeraldBright }}>voicemail.</span>
-      </Interactive.Div>
-
-      {/* Pulsing CTA Pill */}
-      <PulsingCTAPill />
-
-      {/* Domain Lockup */}
-      <Interactive.Div
-        name="Website URL"
-        style={{
-          backgroundColor: COLORS.surface,
-          border: `1.5px solid ${COLORS.surfaceBorderStrong}`,
-          borderRadius: 999,
-          padding: "14px 32px",
-          opacity: interpolate(urlSpring, [0, 1], [0, 1]),
-          translate: `0px ${interpolate(urlSpring, [0, 1], [24, 0])}px`,
-        }}
-      >
-        <span
-          style={{
-            fontFamily: MONO_FONT,
-            fontSize: 28,
-            fontWeight: 600,
-            letterSpacing: "0.04em",
-            color: COLORS.textSecondary,
-          }}
-        >
-          getdashlead.com
         </span>
       </Interactive.Div>
     </div>

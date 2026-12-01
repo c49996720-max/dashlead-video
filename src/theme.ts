@@ -1,19 +1,25 @@
 export const COLORS = {
   bg: "#0B0C0E",
   surface: "#111318",
-  surfaceElevated: "#171A21",
-  surfaceBorder: "rgba(255, 255, 255, 0.09)",
-  surfaceBorderStrong: "rgba(255, 255, 255, 0.16)",
+  surfaceElevated: "#151821",
+  surfaceBorder: "rgba(255, 255, 255, 0.12)",
+  surfaceTopHighlight: "rgba(255, 255, 255, 0.08)",
   white: "#FFFFFF",
-  textSecondary: "#A1A7B3",
-  textMuted: "#6B7280",
+  textSecondary: "#94A3B8",
+  // Logo-matched brand accents
+  blue: "#2563EB",
+  blueBright: "#00B4FF",
+  blueAmbient: "rgba(30, 111, 255, 0.12)",
+  blueGlow: "rgba(0, 180, 255, 0.28)",
   emerald: "#10B981",
-  emeraldBright: "#34D399",
-  emeraldGlow: "rgba(16, 185, 129, 0.24)",
+  emeraldGlow: "rgba(16, 185, 129, 0.28)",
+  emeraldAmbient: "rgba(16, 185, 129, 0.08)",
   amber: "#F59E0B",
-  amberBright: "#FBBF24",
-  amberGlow: "rgba(245, 158, 11, 0.28)",
+  orange: "#FF7A00",
+  amberGlow: "rgba(255, 122, 0, 0.30)",
   red: "#EF4444",
   coral: "#FB7185",
-  redGlow: "rgba(239, 68, 68, 0.34)",
 } as const;
+
+export const CARD_SHADOW =
+  "0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08)";

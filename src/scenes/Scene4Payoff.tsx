@@ -14,7 +14,7 @@ import {
   CursorPointerIcon,
 } from "../components/Icons";
 import { DISPLAY_FONT, MONO_FONT } from "../fonts";
-import { COLORS } from "../theme";
+import { CARD_SHADOW, COLORS } from "../theme";
 
 const Scene4PayoffInner: React.FC = () => {
   const frame = useCurrentFrame();
@@ -26,9 +26,8 @@ const Scene4PayoffInner: React.FC = () => {
     config: { damping: 15, stiffness: 190, mass: 0.8 },
   });
 
-  // Cursor glide: 0.65s -> 1.5s (frames 39..90)
   const cursorGlideStart = Math.round(0.65 * fps);
-  const tapFrame = Math.round(1.55 * fps); // frame 93
+  const tapFrame = Math.round(1.55 * fps);
 
   const cursorX = interpolate(frame, [cursorGlideStart, tapFrame], [280, 0], {
     extrapolateLeft: "clamp",
@@ -50,7 +49,6 @@ const Scene4PayoffInner: React.FC = () => {
     }
   );
 
-  // Tap press compression around tapFrame..tapFrame+14
   const pressScale = interpolate(
     frame,
     [tapFrame - 2, tapFrame + 5, tapFrame + 16],
@@ -70,7 +68,6 @@ const Scene4PayoffInner: React.FC = () => {
     }
   );
 
-  // Tap ripple ring
   const rippleProgress = interpolate(
     frame,
     [tapFrame, tapFrame + 28],
@@ -82,7 +79,6 @@ const Scene4PayoffInner: React.FC = () => {
     }
   );
 
-  // Morph transition: tapFrame + 14 -> tapFrame + 50 (frames 107..143)
   const morphStart = tapFrame + Math.round(0.22 * fps);
   const morphEnd = tapFrame + Math.round(0.85 * fps);
   const morph = interpolate(frame, [morphStart, morphEnd], [0, 1], {
@@ -91,17 +87,22 @@ const Scene4PayoffInner: React.FC = () => {
     easing: Easing.bezier(0.22, 1, 0.36, 1),
   });
 
-  // Paid R4,200 Invoice badge pops in after morph
   const invoiceSpring = spring({
     frame: frame - (morphEnd + Math.round(0.35 * fps)),
     fps,
     config: { damping: 12, stiffness: 220, mass: 0.7 },
   });
 
-  const statusColor = interpolateColors(
+  const kickerColor = interpolateColors(
     morph,
     [0, 1],
-    [COLORS.amber, COLORS.emerald]
+    [COLORS.blueBright, COLORS.emerald]
+  );
+
+  const cardBorderColor = interpolateColors(
+    morph,
+    [0, 1],
+    ["rgba(0, 180, 255, 0.5)", "rgba(16, 185, 129, 0.7)"]
   );
 
   const exitOpacity = interpolate(
@@ -145,10 +146,14 @@ const Scene4PayoffInner: React.FC = () => {
           display: "flex",
           alignItems: "center",
           gap: 14,
-          backgroundColor: "rgba(16, 185, 129, 0.12)",
-          border: "1.5px solid rgba(16, 185, 129, 0.4)",
+          backgroundColor:
+            morph < 0.5
+              ? "rgba(37, 99, 235, 0.16)"
+              : "rgba(16, 185, 129, 0.14)",
+          border: `1px solid ${kickerColor}`,
           borderRadius: 999,
           padding: "12px 28px",
+          boxShadow: CARD_SHADOW,
           opacity: interpolate(cardEnter, [0, 0.5, 1], [0, 1, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -161,7 +166,7 @@ const Scene4PayoffInner: React.FC = () => {
             fontSize: 24,
             fontWeight: 700,
             letterSpacing: "0.08em",
-            color: COLORS.emeraldBright,
+            color: kickerColor,
           }}
         >
           {morph < 0.5 ? "ONE TAP TO APPROVE" : "BOOKED & PAID"}
@@ -174,14 +179,13 @@ const Scene4PayoffInner: React.FC = () => {
         style={{
           position: "relative",
           backgroundColor: COLORS.surface,
-          border: `2.5px solid ${statusColor}`,
+          border: `1px solid ${cardBorderColor}`,
           borderRadius: 40,
           padding: "46px 44px",
           display: "flex",
           flexDirection: "column",
           gap: 32,
-          boxShadow:
-            "0 36px 90px rgba(0, 0, 0, 0.72), 0 0 80px rgba(16, 185, 129, 0.16)",
+          boxShadow: `0 36px 90px rgba(0, 0, 0, 0.72), 0 0 80px rgba(16, 185, 129, 0.16), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
           scale: `${interpolate(cardEnter, [0, 1], [0.88, 1])}`,
           translate: `0px ${interpolate(cardEnter, [0, 1], [80, 0])}px`,
           opacity: interpolate(cardEnter, [0, 0.3, 1], [0, 1, 1], {
@@ -190,7 +194,7 @@ const Scene4PayoffInner: React.FC = () => {
           }),
         }}
       >
-        {/* Top Row: Status Pill & Timestamp */}
+        {/* Top Row: Status Pills */}
         <div
           style={{
             display: "flex",
@@ -198,45 +202,66 @@ const Scene4PayoffInner: React.FC = () => {
             justifyContent: "space-between",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              backgroundColor:
-                morph < 0.5
-                  ? "rgba(245, 158, 11, 0.14)"
-                  : "rgba(16, 185, 129, 0.16)",
-              border: `1.5px solid ${statusColor}`,
-              borderRadius: 999,
-              padding: "10px 22px",
-            }}
-          >
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div
               style={{
-                width: 11,
-                height: 11,
-                borderRadius: "50%",
-                backgroundColor: statusColor,
-              }}
-            />
-            <span
-              style={{
-                fontFamily: MONO_FONT,
-                fontSize: 22,
-                fontWeight: 700,
-                color: statusColor,
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                backgroundColor: "rgba(16, 185, 129, 0.15)",
+                border: `1px solid ${COLORS.emerald}`,
+                borderRadius: 999,
+                padding: "10px 22px",
               }}
             >
-              {morph < 0.5 ? "QUOTE SENT" : "CONFIRMED SLOT"}
-            </span>
+              <div
+                style={{
+                  width: 11,
+                  height: 11,
+                  borderRadius: "50%",
+                  backgroundColor: COLORS.emerald,
+                }}
+              />
+              <span
+                style={{
+                  fontFamily: MONO_FONT,
+                  fontSize: 22,
+                  fontWeight: 700,
+                  color: COLORS.emerald,
+                }}
+              >
+                {morph < 0.5 ? "QUOTE SENT" : "CONFIRMED SLOT"}
+              </span>
+            </div>
+
+            {morph < 0.5 && (
+              <div
+                style={{
+                  backgroundColor: "rgba(255, 122, 0, 0.14)",
+                  border: `1px solid ${COLORS.orange}`,
+                  borderRadius: 999,
+                  padding: "10px 18px",
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: MONO_FONT,
+                    fontSize: 20,
+                    fontWeight: 700,
+                    color: COLORS.amber,
+                  }}
+                >
+                  URGENT
+                </span>
+              </div>
+            )}
           </div>
 
           <span
             style={{
               fontFamily: MONO_FONT,
               fontSize: 22,
-              color: COLORS.textMuted,
+              color: COLORS.textSecondary,
             }}
           >
             #DL-4092
@@ -271,11 +296,11 @@ const Scene4PayoffInner: React.FC = () => {
 
         {/* Morphing Action Area: Button -> Confirmed Calendar Slot */}
         <div style={{ position: "relative", minHeight: 122 }}>
-          {/* Pre-tap Approve & Book CTA */}
+          {/* Pre-tap Approve & Book button */}
           <div
             style={{
               position: "relative",
-              backgroundColor: COLORS.emerald,
+              background: "linear-gradient(135deg, #2563EB 0%, #10B981 100%)",
               borderRadius: 24,
               padding: "30px 36px",
               display: "flex",
@@ -286,7 +311,7 @@ const Scene4PayoffInner: React.FC = () => {
                 extrapolateRight: "clamp",
               }),
               scale: `${pressScale * interpolate(morph, [0, 0.5], [1, 0.94], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}`,
-              boxShadow: "0 18px 44px rgba(16, 185, 129, 0.35)",
+              boxShadow: `0 18px 44px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28)`,
             }}
           >
             <span
@@ -295,13 +320,12 @@ const Scene4PayoffInner: React.FC = () => {
                 fontSize: 40,
                 fontWeight: 800,
                 letterSpacing: "-0.02em",
-                color: "#06130E",
+                color: COLORS.white,
               }}
             >
               Approve &amp; Book
             </span>
 
-            {/* Tap ripple ring centered at cursor tip */}
             {frame >= tapFrame && frame <= tapFrame + 28 && (
               <div
                 style={{
@@ -318,7 +342,6 @@ const Scene4PayoffInner: React.FC = () => {
               />
             )}
 
-            {/* Animated Cursor */}
             <div
               style={{
                 position: "absolute",
@@ -340,12 +363,13 @@ const Scene4PayoffInner: React.FC = () => {
               position: "absolute",
               inset: 0,
               backgroundColor: COLORS.bg,
-              border: "2px solid rgba(16, 185, 129, 0.6)",
+              border: "1px solid rgba(16, 185, 129, 0.6)",
               borderRadius: 24,
               padding: "22px 28px",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              boxShadow: `inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
               opacity: interpolate(morph, [0.35, 1], [0, 1], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
@@ -368,7 +392,7 @@ const Scene4PayoffInner: React.FC = () => {
                   justifyContent: "center",
                 }}
               >
-                <CalendarCheckIcon size={36} color={COLORS.emeraldBright} />
+                <CalendarCheckIcon size={36} color={COLORS.emerald} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <span
@@ -385,7 +409,8 @@ const Scene4PayoffInner: React.FC = () => {
                   style={{
                     fontFamily: MONO_FONT,
                     fontSize: 21,
-                    color: COLORS.emeraldBright,
+                    fontWeight: 600,
+                    color: COLORS.emerald,
                   }}
                 >
                   CALENDAR SLOT LOCKED
@@ -402,15 +427,14 @@ const Scene4PayoffInner: React.FC = () => {
         style={{
           alignSelf: "center",
           width: "100%",
-          backgroundColor: "#0D241C",
-          border: "2.5px solid #10B981",
+          backgroundColor: COLORS.surface,
+          border: "1px solid rgba(16, 185, 129, 0.7)",
           borderRadius: 32,
           padding: "32px 38px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          boxShadow:
-            "0 24px 64px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255,255,255,0.12)",
+          boxShadow: `0 24px 64px rgba(16, 185, 129, 0.22), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
           opacity: interpolate(invoiceSpring, [0, 0.3, 1], [0, 1, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -420,7 +444,7 @@ const Scene4PayoffInner: React.FC = () => {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-          <CheckCircleIcon size={54} color={COLORS.emeraldBright} />
+          <CheckCircleIcon size={54} color={COLORS.emerald} />
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span
               style={{
@@ -438,7 +462,7 @@ const Scene4PayoffInner: React.FC = () => {
                 fontFamily: MONO_FONT,
                 fontSize: 22,
                 fontWeight: 600,
-                color: COLORS.emeraldBright,
+                color: COLORS.emerald,
               }}
             >
               WHATSAPP DEPOSIT RECEIVED
