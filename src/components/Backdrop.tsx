@@ -6,12 +6,12 @@ export const Backdrop: React.FC = () => {
   const frame = useCurrentFrame();
 
   // Keep subtle dot texture in Scenes 1-4, fading cleanly to pure #0B0C0E for Scene 5 splash outro
-  const textureOpacity = interpolate(frame, [1470, 1505], [0.38, 0], {
+  const textureOpacity = interpolate(frame, [1990, 2022], [0.38, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  const gridShiftY = interpolate(frame, [0, 1800], [0, -100], {
+  const gridShiftY = interpolate(frame, [0, 2310], [0, -120], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });

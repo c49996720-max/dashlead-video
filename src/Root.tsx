@@ -12,7 +12,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="DashLeadPromo"
         component={DashLeadPromo}
-        durationInFrames={1800}
+        durationInFrames={2310}
         fps={60}
         width={1080}
         height={1920}
@@ -21,7 +21,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="Scene1Hook"
           component={Scene1Hook}
-          durationInFrames={300}
+          durationInFrames={396}
           fps={60}
           width={1080}
           height={1920}
@@ -29,7 +29,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="Scene2Problem"
           component={Scene2Problem}
-          durationInFrames={360}
+          durationInFrames={663}
           fps={60}
           width={1080}
           height={1920}
@@ -37,7 +37,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="Scene3Solution"
           component={Scene3Solution}
-          durationInFrames={480}
+          durationInFrames={507}
           fps={60}
           width={1080}
           height={1920}
@@ -45,7 +45,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="Scene4Payoff"
           component={Scene4Payoff}
-          durationInFrames={360}
+          durationInFrames={456}
           fps={60}
           width={1080}
           height={1920}
@@ -53,7 +53,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="Scene5Outro"
           component={Scene5Outro}
-          durationInFrames={300}
+          durationInFrames={288}
           fps={60}
           width={1080}
           height={1920}

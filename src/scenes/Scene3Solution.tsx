@@ -236,8 +236,9 @@ const Scene3SolutionInner: React.FC = () => {
     config: { damping: 16, stiffness: 175, mass: 0.85 },
   });
 
-  // Part 1 timings: 0..235f (0..3.9s)
-  const pickupFrame = Math.round(1.15 * fps); // frame 69: Luna picks up!
+  // Part 1 timings synced to voiceover (scene starts at 17.65s):
+  // "Meet Luna" (0.48s) -> "She answers every missed call automatically" (1.59s)
+  const pickupFrame = Math.round(1.5 * fps);
   const isAnswered = frame >= pickupFrame;
 
   const pickupSpring = spring({
@@ -252,11 +253,11 @@ const Scene3SolutionInner: React.FC = () => {
     config: { damping: 16, stiffness: 200, mass: 0.75 },
   });
 
-  // Call timer counting 00:01 -> 00:04 across Luna answer segment
+  // Call timer counting 00:01 -> 00:03 across Luna answer segment
   const callSeconds = isAnswered
     ? Math.min(
-        4,
-        1 + Math.floor(((frame - pickupFrame) / Math.round(2.7 * fps)) * 3.5)
+        3,
+        1 + Math.floor(((frame - pickupFrame) / Math.round(2.7 * fps)) * 2.5)
       )
     : 0;
   const formattedTimer = `00:0${callSeconds}`;
@@ -264,9 +265,9 @@ const Scene3SolutionInner: React.FC = () => {
   // Incoming ring pulse before pickup
   const ringPulse = (Math.sin(frame * 0.32) + 1) * 0.5;
 
-  // Screen transition Part 1 -> Part 2 (frames 230..260)
-  const slideStart = Math.round(3.85 * fps); // frame 231
-  const slideEnd = Math.round(4.35 * fps); // frame 261
+  // Screen transition Part 1 -> Part 2 synced to "follows up on WhatsApp" (22.20s -> local 4.55s)
+  const slideStart = Math.round(4.3 * fps);
+  const slideEnd = Math.round(4.75 * fps);
   const slideProgress = interpolate(frame, [slideStart, slideEnd], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -879,7 +880,7 @@ const Scene3SolutionInner: React.FC = () => {
               <OutgoingBubble
                 text="Hi! Following up from your call with Luna — here's your Sea Point callout quote."
                 time="14:22"
-                startFrame={slideEnd + Math.round(0.1 * fps)}
+                startFrame={slideEnd + 2}
               />
 
               {/* Incoming Customer Bubble */}
@@ -893,7 +894,7 @@ const Scene3SolutionInner: React.FC = () => {
               <OutgoingBubble
                 text="Booked! R4,200 quote confirmed for 14:00 today."
                 time="14:23"
-                startFrame={slideEnd + Math.round(2.05 * fps)}
+                startFrame={slideEnd + Math.round(2.1 * fps)}
               />
             </div>
 

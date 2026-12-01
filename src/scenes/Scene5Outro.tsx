@@ -17,22 +17,33 @@ const Scene5OutroInner: React.FC = () => {
   const { fps } = useVideoConfig();
 
   const logoSpring = spring({
-    frame,
+    frame: frame - Math.round(0.2 * fps),
     fps,
     config: { damping: 14, stiffness: 185, mass: 0.8 },
   });
 
   const wordmarkSpring = spring({
-    frame: frame - Math.round(0.14 * fps),
+    frame: frame - Math.round(0.35 * fps),
     fps,
     config: { damping: 16, stiffness: 195, mass: 0.8 },
   });
 
+  // Synced to "Focus on the tools." (35.31s -> local 1.61s) & "We'll handle the rest." (36.77s -> local 3.07s)
   const taglineSpring = spring({
-    frame: frame - Math.round(0.45 * fps),
+    frame: frame - Math.round(1.5 * fps),
     fps,
     config: { damping: 16, stiffness: 185, mass: 0.8 },
   });
+
+  const restHighlightOpacity = interpolate(
+    frame,
+    [Math.round(2.9 * fps), Math.round(3.3 * fps)],
+    [0.35, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    }
+  );
 
   const glowOpacity = interpolate(frame, [0, Math.round(0.8 * fps)], [0, 1], {
     extrapolateLeft: "clamp",
@@ -151,7 +162,13 @@ const Scene5OutroInner: React.FC = () => {
         }}
       >
         Focus on the tools.{" "}
-        <span style={{ color: COLORS.white, fontWeight: 700 }}>
+        <span
+          style={{
+            color: COLORS.white,
+            fontWeight: 700,
+            opacity: restHighlightOpacity,
+          }}
+        >
           We&rsquo;ll handle the rest.
         </span>
       </Interactive.Div>

@@ -100,13 +100,14 @@ const LossCounterBadge: React.FC = () => {
   const { fps } = useVideoConfig();
 
   const entrance = spring({
-    frame: frame - Math.round(0.65 * fps),
+    frame: frame - Math.round(1.45 * fps),
     fps,
     config: { damping: 14, stiffness: 180, mass: 0.8 },
   });
 
-  const meltStart = Math.round(1.2 * fps);
-  const meltEnd = Math.round(3.1 * fps);
+  // Synced to voiceover: "That's over ten thousand five hundred rand... gone." (2.45s -> 5.67s)
+  const meltStart = Math.round(2.45 * fps);
+  const meltEnd = Math.round(5.65 * fps);
 
   const countProgress = interpolate(frame, [meltStart, meltEnd], [0, 1], {
     extrapolateLeft: "clamp",
@@ -452,19 +453,19 @@ const Scene1HookInner: React.FC = () => {
             time="09:14"
             label="Urgent Callout"
             value="~R3,500"
-            delayFrames={Math.round(1.35 * fps)}
+            delayFrames={Math.round(2.45 * fps)}
           />
           <MissedCallRow
             time="12:41"
             label="On-Site Quote"
             value="~R3,500"
-            delayFrames={Math.round(1.65 * fps)}
+            delayFrames={Math.round(3.15 * fps)}
           />
           <MissedCallRow
             time="15:08"
             label="After-Hours Job"
             value="~R3,500"
-            delayFrames={Math.round(1.95 * fps)}
+            delayFrames={Math.round(3.85 * fps)}
           />
         </div>
       </div>

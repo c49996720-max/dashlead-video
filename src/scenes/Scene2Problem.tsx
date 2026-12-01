@@ -134,8 +134,9 @@ const Scene2ProblemInner: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  const recedeStart = Math.round(3.15 * fps);
-  const recedeEnd = Math.round(3.65 * fps);
+  // Synced to voiceover: cards finish at ~12.98s (local 6.38s), closer lands on "By 8 PM..." at ~13.73s (local 7.13s)
+  const recedeStart = Math.round(6.65 * fps);
+  const recedeEnd = Math.round(7.15 * fps);
 
   const stackOpacity = interpolate(frame, [recedeStart, recedeEnd], [1, 0.22], {
     extrapolateLeft: "clamp",
@@ -154,14 +155,14 @@ const Scene2ProblemInner: React.FC = () => {
   });
 
   const closerSpring = spring({
-    frame: frame - Math.round(3.35 * fps),
+    frame: frame - Math.round(7.1 * fps),
     fps,
     config: { damping: 14, stiffness: 220, mass: 0.75 },
   });
 
   const highlightWidth = interpolate(
     frame,
-    [Math.round(3.75 * fps), Math.round(4.3 * fps)],
+    [Math.round(9.2 * fps), Math.round(9.9 * fps)],
     [0, 100],
     {
       extrapolateLeft: "clamp",
@@ -285,28 +286,28 @@ const Scene2ProblemInner: React.FC = () => {
             title="Hands full on site"
             tag="MISSED"
             icon={<ToolboxIcon size={38} color={COLORS.amber} />}
-            delayFrames={Math.round(0.15 * fps)}
+            delayFrames={Math.round(0.5 * fps)}
             tiltDeg={-1.2}
           />
           <ExcuseCard
             title="Up on a ladder"
             tag="MISSED"
             icon={<LadderIcon size={38} color={COLORS.amber} />}
-            delayFrames={Math.round(0.75 * fps)}
+            delayFrames={Math.round(2.0 * fps)}
             tiltDeg={1.1}
           />
           <ExcuseCard
             title="Driving between jobs"
             tag="MISSED"
             icon={<TruckIcon size={38} color={COLORS.amber} />}
-            delayFrames={Math.round(1.35 * fps)}
+            delayFrames={Math.round(3.1 * fps)}
             tiltDeg={-0.9}
           />
           <ExcuseCard
             title="Voicemail full"
             tag="LOST LEAD"
             icon={<VoicemailIcon size={38} color={COLORS.orange} />}
-            delayFrames={Math.round(1.95 * fps)}
+            delayFrames={Math.round(4.95 * fps)}
             tiltDeg={1.3}
             isCritical
           />

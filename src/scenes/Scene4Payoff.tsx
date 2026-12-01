@@ -27,7 +27,7 @@ const Scene4PayoffInner: React.FC = () => {
   });
 
   const cursorGlideStart = Math.round(0.65 * fps);
-  const tapFrame = Math.round(1.55 * fps);
+  const tapFrame = Math.round(1.5 * fps); // lands right on "approve" at 27.6s
 
   const cursorX = interpolate(frame, [cursorGlideStart, tapFrame], [280, 0], {
     extrapolateLeft: "clamp",
@@ -79,18 +79,27 @@ const Scene4PayoffInner: React.FC = () => {
     }
   );
 
-  const morphStart = tapFrame + Math.round(0.22 * fps);
-  const morphEnd = tapFrame + Math.round(0.85 * fps);
+  // Morphs right as "Calendar slot locked" begins at 28.36s (local 2.26s)
+  const morphStart = tapFrame + Math.round(0.3 * fps);
+  const morphEnd = tapFrame + Math.round(0.95 * fps);
   const morph = interpolate(frame, [morphStart, morphEnd], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.bezier(0.22, 1, 0.36, 1),
   });
 
+  // Pops in right as "and a 4,200 rand invoice" begins at 29.97s (local 3.87s)
   const invoiceSpring = spring({
-    frame: frame - (morphEnd + Math.round(0.35 * fps)),
+    frame: frame - Math.round(3.85 * fps),
     fps,
     config: { damping: 12, stiffness: 220, mass: 0.7 },
+  });
+
+  // Extra PAID badge pop right when narrator says "paid." at 32.87s (local 6.77s)
+  const paidPopSpring = spring({
+    frame: frame - Math.round(6.7 * fps),
+    fps,
+    config: { damping: 10, stiffness: 260, mass: 0.6 },
   });
 
   const kickerColor = interpolateColors(
@@ -479,6 +488,15 @@ const Scene4PayoffInner: React.FC = () => {
             backgroundColor: COLORS.emerald,
             borderRadius: 999,
             padding: "12px 26px",
+            scale: `${
+              frame >= Math.round(6.7 * fps)
+                ? interpolate(paidPopSpring, [0, 0.5, 1], [1, 1.15, 1])
+                : 1
+            }`,
+            boxShadow:
+              frame >= Math.round(6.7 * fps)
+                ? "0 0 28px rgba(16, 185, 129, 0.55)"
+                : "none",
           }}
         >
           <span
