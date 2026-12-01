@@ -28,6 +28,12 @@ const Scene5OutroInner: React.FC = () => {
     config: { damping: 16, stiffness: 195, mass: 0.8 },
   });
 
+  const taglineSpring = spring({
+    frame: frame - Math.round(0.45 * fps),
+    fps,
+    config: { damping: 16, stiffness: 185, mass: 0.8 },
+  });
+
   const glowOpacity = interpolate(frame, [0, Math.round(0.8 * fps)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -41,8 +47,11 @@ const Scene5OutroInner: React.FC = () => {
         inset: 0,
         backgroundColor: COLORS.bg,
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
+        padding: "0 84px",
+        gap: 38,
         overflow: "hidden",
       }}
     >
@@ -54,7 +63,7 @@ const Scene5OutroInner: React.FC = () => {
           opacity: glowOpacity,
           pointerEvents: "none",
           background:
-            "radial-gradient(circle at 36% 50%, rgba(37, 99, 235, 0.18) 0%, transparent 38%), radial-gradient(circle at 52% 52%, rgba(16, 185, 129, 0.13) 0%, transparent 40%), radial-gradient(circle at 66% 50%, rgba(255, 122, 0, 0.13) 0%, transparent 38%)",
+            "radial-gradient(circle at 36% 48%, rgba(37, 99, 235, 0.18) 0%, transparent 38%), radial-gradient(circle at 52% 50%, rgba(16, 185, 129, 0.13) 0%, transparent 40%), radial-gradient(circle at 66% 48%, rgba(255, 122, 0, 0.13) 0%, transparent 38%)",
         }}
       />
 
@@ -77,7 +86,7 @@ const Scene5OutroInner: React.FC = () => {
             borderRadius: 32,
             overflow: "hidden",
             backgroundColor: COLORS.white,
-            border: `1px solid rgba(255, 255, 255, 0.22)`,
+            border: "1px solid rgba(255, 255, 255, 0.22)",
             boxShadow:
               "0 24px 64px rgba(0, 0, 0, 0.65), 0 0 48px rgba(0, 180, 255, 0.22)",
             display: "flex",
@@ -119,6 +128,31 @@ const Scene5OutroInner: React.FC = () => {
           }}
         >
           DashLead
+        </span>
+      </Interactive.Div>
+
+      {/* Supporting closing line */}
+      <Interactive.Div
+        name="Outro closing line"
+        style={{
+          position: "relative",
+          fontFamily: DISPLAY_FONT,
+          fontSize: 38,
+          fontWeight: 600,
+          lineHeight: 1.35,
+          letterSpacing: "-0.02em",
+          textAlign: "center",
+          color: COLORS.textSecondary,
+          opacity: interpolate(taglineSpring, [0, 0.35, 1], [0, 1, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+          translate: `0px ${interpolate(taglineSpring, [0, 1], [24, 0])}px`,
+        }}
+      >
+        Focus on the tools.{" "}
+        <span style={{ color: COLORS.white, fontWeight: 700 }}>
+          We&rsquo;ll handle the rest.
         </span>
       </Interactive.Div>
     </div>
