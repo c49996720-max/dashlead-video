@@ -190,3 +190,158 @@ export const CursorPointerIcon: React.FC<{ readonly size?: number }> = ({
     />
   </svg>
 );
+
+export const PhoneIcon: React.FC<IconProps> = ({
+  size = 28,
+  color = "#FFFFFF",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path
+      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+      fill={color}
+    />
+  </svg>
+);
+
+export const ArrowLeftIcon: React.FC<IconProps> = ({
+  size = 28,
+  color = "#E9EDEF",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path
+      d="M19 12H5M12 19l-7-7 7-7"
+      stroke={color}
+      strokeWidth="2.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const VideoCallIcon: React.FC<IconProps> = ({
+  size = 28,
+  color = "#AEBAC1",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <rect
+      x="2"
+      y="6"
+      width="14"
+      height="12"
+      rx="2.5"
+      fill={color}
+    />
+    <path d="M16 10.5l6-3.5v10l-6-3.5v-3z" fill={color} />
+  </svg>
+);
+
+export const CallOutlineIcon: React.FC<IconProps> = ({
+  size = 25,
+  color = "#AEBAC1",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path
+      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MoreVerticalIcon: React.FC<IconProps> = ({
+  size = 26,
+  color = "#AEBAC1",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="5" r="2" fill={color} />
+    <circle cx="12" cy="12" r="2" fill={color} />
+    <circle cx="12" cy="19" r="2" fill={color} />
+  </svg>
+);
+
+export const DoubleTickIcon: React.FC<IconProps> = ({
+  size = 24,
+  color = "#53BDEB",
+}) => (
+  <svg width={size} height={size * 0.65} viewBox="0 0 22 14" fill="none">
+    <path
+      d="M1.5 7.5L5.2 11.2L12.5 2.5"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7.5 7.5L11.2 11.2L19.5 2.5"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const EmojiIcon: React.FC<IconProps> = ({
+  size = 28,
+  color = "#8696A0",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="9.5" stroke={color} strokeWidth="1.9" />
+    <circle cx="9" cy="10" r="1.2" fill={color} />
+    <circle cx="15" cy="10" r="1.2" fill={color} />
+    <path
+      d="M8.5 14.2c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3"
+      stroke={color}
+      strokeWidth="1.9"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+export const PaperclipIcon: React.FC<IconProps> = ({
+  size = 26,
+  color = "#8696A0",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path
+      d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const CameraIcon: React.FC<IconProps> = ({
+  size = 26,
+  color = "#8696A0",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path
+      d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <circle cx="12" cy="13" r="4" stroke={color} strokeWidth="2" />
+  </svg>
+);
+
+export const MicIcon: React.FC<IconProps> = ({
+  size = 28,
+  color = "#FFFFFF",
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <rect x="9" y="2" width="6" height="12" rx="3" fill={color} />
+    <path
+      d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"
+      stroke={color}
+      strokeWidth="2.1"
+      strokeLinecap="round"
+    />
+  </svg>
+);

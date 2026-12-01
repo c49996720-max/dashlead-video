@@ -273,14 +273,16 @@ const Scene4PayoffInner: React.FC = () => {
           <div
             style={{
               fontFamily: DISPLAY_FONT,
-              fontSize: 54,
+              fontSize: 50,
               fontWeight: 800,
-              lineHeight: 1.12,
+              lineHeight: 1.14,
               letterSpacing: "-0.03em",
               color: COLORS.white,
             }}
           >
-            Urgent Callout • Cape Town
+            {morph < 0.5
+              ? "Urgent Callout • Sea Point"
+              : "Urgent Callout • Sea Point • R4,200 Booked"}
           </div>
           <div
             style={{
@@ -290,7 +292,9 @@ const Scene4PayoffInner: React.FC = () => {
               color: COLORS.textSecondary,
             }}
           >
-            Sea Point • Priority Site Dispatch
+            {morph < 0.5
+              ? "Cape Town • R4,200 Quote Sent"
+              : "Cape Town • Priority Site Dispatch"}
           </div>
         </div>
 

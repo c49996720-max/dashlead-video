@@ -4,35 +4,66 @@ import {
   Img,
   Interactive,
   interpolate,
+  interpolateColors,
   spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
 import {
-  CheckCircleIcon,
-  PhoneMissedIcon,
-  WhatsAppIcon,
+  ArrowLeftIcon,
+  CallOutlineIcon,
+  CameraIcon,
+  DoubleTickIcon,
+  EmojiIcon,
+  MicIcon,
+  MoreVerticalIcon,
+  PaperclipIcon,
+  PhoneIcon,
+  VideoCallIcon,
 } from "../components/Icons";
 import { DISPLAY_FONT, MONO_FONT } from "../fonts";
-import { COLORS } from "../theme";
+import { CARD_SHADOW, COLORS } from "../theme";
 
-const LiveWaveform: React.FC = () => {
+// Subtle WhatsApp dark wallpaper SVG doodle pattern at ~3% white opacity
+const WHATSAPP_DOODLE_SVG = `url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.03)' stroke-width='1.5'%3E%3Ccircle cx='24' cy='24' r='9'/%3E%3Cpath d='M78 18l10 10-10 10-10-10z'/%3E%3Cpath d='M20 82c6-8 16-8 22 0'/%3E%3Crect x='76' y='74' width='18' height='14' rx='4'/%3E%3Cpath d='M52 50l6 10h-12z'/%3E%3C/g%3E%3C/svg%3E")`;
+
+const LunaVoiceWaveform: React.FC<{ readonly active: boolean }> = ({
+  active,
+}) => {
   const frame = useCurrentFrame();
 
+  const barCount = 18;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 4, height: 22 }}>
-      {[0, 1, 2, 3, 4].map((i) => {
-        const wave = (Math.sin(frame * 0.24 + i * 1.15) + 1) * 0.5;
-        const barHeight = Math.round(7 + wave * 15);
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        height: 92,
+      }}
+    >
+      {Array.from({ length: barCount }).map((_, i) => {
+        const distFromCenter = Math.abs(i - (barCount - 1) / 2) / (barCount / 2);
+        const envelope = 1 - distFromCenter * 0.55;
+        const wave = active
+          ? (Math.sin(frame * 0.25 + i * 0.75) +
+              Math.cos(frame * 0.16 - i * 0.45) +
+              2) *
+            0.25
+          : 0.08;
+        const height = Math.round(14 + wave * 74 * envelope);
         return (
           <div
             key={i}
             style={{
-              width: 4,
-              height: barHeight,
+              width: 9,
+              height,
               borderRadius: 999,
-              backgroundColor: COLORS.blueBright,
+              background:
+                "linear-gradient(180deg, #00B4FF 0%, #2563EB 45%, #10B981 100%)",
+              boxShadow: active ? "0 0 14px rgba(0, 180, 255, 0.35)" : "none",
             }}
           />
         );
@@ -41,55 +72,155 @@ const LiveWaveform: React.FC = () => {
   );
 };
 
-const TypingDots: React.FC = () => {
+const OutgoingBubble: React.FC<{
+  readonly text: string;
+  readonly time: string;
+  readonly startFrame: number;
+}> = ({ text, time, startFrame }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const start = Math.round(1.75 * fps);
-  const end = Math.round(2.38 * fps);
-
-  const visible = frame >= start && frame < end;
-  if (!visible) return null;
-
-  const entry = spring({
-    frame: frame - start,
+  const appear = spring({
+    frame: frame - startFrame,
     fps,
-    config: { damping: 16, stiffness: 220 },
+    config: { damping: 16, stiffness: 220, mass: 0.7 },
   });
 
   return (
     <div
       style={{
+        position: "relative",
         alignSelf: "flex-end",
+        maxWidth: "84%",
+        marginRight: 10,
+        backgroundColor: "#005C4B",
+        borderRadius: "18px 0px 18px 18px",
+        padding: "16px 20px 14px",
         display: "flex",
-        alignItems: "center",
-        gap: 10,
-        backgroundColor: "rgba(37, 99, 235, 0.16)",
-        border: "1px solid rgba(0, 180, 255, 0.45)",
-        borderRadius: "24px 24px 6px 24px",
-        padding: "18px 26px",
-        opacity: interpolate(entry, [0, 1], [0, 1]),
-        scale: `${interpolate(entry, [0, 1], [0.85, 1])}`,
+        flexDirection: "column",
+        gap: 6,
+        boxShadow: "0 2px 6px rgba(0, 0, 0, 0.3)",
+        opacity: interpolate(appear, [0, 0.35, 1], [0, 1, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+        scale: `${interpolate(appear, [0, 1], [0.88, 1])}`,
+        translate: `0px ${interpolate(appear, [0, 1], [24, 0])}px`,
+        transformOrigin: "top right",
       }}
     >
-      {[0, 1, 2].map((i) => {
-        const pulse = Math.sin((frame - start) * 0.28 - i * 0.9);
-        const dotOpacity = interpolate(pulse, [-1, 1], [0.35, 1]);
-        const dotY = interpolate(pulse, [-1, 1], [3, -4]);
-        return (
-          <div
-            key={i}
-            style={{
-              width: 12,
-              height: 12,
-              borderRadius: "50%",
-              backgroundColor: COLORS.blueBright,
-              opacity: dotOpacity,
-              translate: `0px ${dotY}px`,
-            }}
-          />
-        );
-      })}
+      {/* Top-right WhatsApp tail */}
+      <svg
+        width="14"
+        height="16"
+        viewBox="0 0 14 16"
+        style={{ position: "absolute", top: 0, right: -12 }}
+      >
+        <path d="M0 0 H14 L0 14 Z" fill="#005C4B" />
+      </svg>
+
+      <span
+        style={{
+          fontFamily: DISPLAY_FONT,
+          fontSize: 28,
+          fontWeight: 500,
+          lineHeight: 1.32,
+          color: "#E9EDEF",
+        }}
+      >
+        {text}
+      </span>
+      <div
+        style={{
+          alignSelf: "flex-end",
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: MONO_FONT,
+            fontSize: 17,
+            color: "rgba(233, 237, 239, 0.68)",
+          }}
+        >
+          {time}
+        </span>
+        <DoubleTickIcon size={22} color="#53BDEB" />
+      </div>
+    </div>
+  );
+};
+
+const IncomingBubble: React.FC<{
+  readonly text: string;
+  readonly time: string;
+  readonly startFrame: number;
+}> = ({ text, time, startFrame }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const appear = spring({
+    frame: frame - startFrame,
+    fps,
+    config: { damping: 16, stiffness: 220, mass: 0.7 },
+  });
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        alignSelf: "flex-start",
+        maxWidth: "80%",
+        marginLeft: 10,
+        backgroundColor: "#202C33",
+        borderRadius: "0px 18px 18px 18px",
+        padding: "16px 20px 14px",
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+        boxShadow: "0 2px 6px rgba(0, 0, 0, 0.3)",
+        opacity: interpolate(appear, [0, 0.35, 1], [0, 1, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+        scale: `${interpolate(appear, [0, 1], [0.88, 1])}`,
+        translate: `0px ${interpolate(appear, [0, 1], [24, 0])}px`,
+        transformOrigin: "top left",
+      }}
+    >
+      {/* Top-left WhatsApp tail */}
+      <svg
+        width="14"
+        height="16"
+        viewBox="0 0 14 16"
+        style={{ position: "absolute", top: 0, left: -12 }}
+      >
+        <path d="M14 0 H0 L14 14 Z" fill="#202C33" />
+      </svg>
+
+      <span
+        style={{
+          fontFamily: DISPLAY_FONT,
+          fontSize: 28,
+          fontWeight: 500,
+          lineHeight: 1.32,
+          color: "#E9EDEF",
+        }}
+      >
+        {text}
+      </span>
+      <span
+        style={{
+          alignSelf: "flex-end",
+          fontFamily: MONO_FONT,
+          fontSize: 17,
+          color: "#8696A0",
+        }}
+      >
+        {time}
+      </span>
     </div>
   );
 };
@@ -98,42 +229,57 @@ const Scene3SolutionInner: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
+  // Phone slides up
   const phoneSpring = spring({
     frame,
     fps,
-    config: { damping: 16, stiffness: 170, mass: 0.85 },
+    config: { damping: 16, stiffness: 175, mass: 0.85 },
   });
 
-  const notifSpring = spring({
-    frame: frame - Math.round(0.75 * fps),
+  // Part 1 timings: 0..235f (0..3.9s)
+  const pickupFrame = Math.round(1.15 * fps); // frame 69: Luna picks up!
+  const isAnswered = frame >= pickupFrame;
+
+  const pickupSpring = spring({
+    frame: frame - pickupFrame,
     fps,
     config: { damping: 14, stiffness: 220, mass: 0.7 },
   });
 
-  const aiMsgSpring = spring({
-    frame: frame - Math.round(2.38 * fps),
+  const captionSpring = spring({
+    frame: frame - (pickupFrame + Math.round(0.35 * fps)),
     fps,
-    config: { damping: 14, stiffness: 210, mass: 0.7 },
+    config: { damping: 16, stiffness: 200, mass: 0.75 },
   });
 
-  const replySpring = spring({
-    frame: frame - Math.round(3.45 * fps),
-    fps,
-    config: { damping: 15, stiffness: 210, mass: 0.7 },
+  // Call timer counting 00:01 -> 00:04 across Luna answer segment
+  const callSeconds = isAnswered
+    ? Math.min(
+        4,
+        1 + Math.floor(((frame - pickupFrame) / Math.round(2.7 * fps)) * 3.5)
+      )
+    : 0;
+  const formattedTimer = `00:0${callSeconds}`;
+
+  // Incoming ring pulse before pickup
+  const ringPulse = (Math.sin(frame * 0.32) + 1) * 0.5;
+
+  // Screen transition Part 1 -> Part 2 (frames 230..260)
+  const slideStart = Math.round(3.85 * fps); // frame 231
+  const slideEnd = Math.round(4.35 * fps); // frame 261
+  const slideProgress = interpolate(frame, [slideStart, slideEnd], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.22, 1, 0.36, 1),
   });
 
-  const aiQuoteSpring = spring({
-    frame: frame - Math.round(4.15 * fps),
-    fps,
-    config: { damping: 14, stiffness: 210, mass: 0.7 },
-  });
+  const statusBarBg = interpolateColors(
+    slideProgress,
+    [0, 1],
+    ["rgba(11, 14, 20, 0)", "#202C33"]
+  );
 
-  const jobCardSpring = spring({
-    frame: frame - Math.round(4.95 * fps),
-    fps,
-    config: { damping: 12, stiffness: 220, mass: 0.75 },
-  });
-
+  // Scene exit
   const exitOpacity = interpolate(
     frame,
     [durationInFrames - 16, durationInFrames],
@@ -159,107 +305,226 @@ const Scene3SolutionInner: React.FC = () => {
       style={{
         position: "absolute",
         inset: 0,
-        padding: "110px 84px 100px",
         display: "flex",
-        flexDirection: "column",
         alignItems: "center",
-        gap: 34,
+        justifyContent: "center",
         opacity: exitOpacity,
         scale: `${exitScale}`,
       }}
     >
-      {/* Top banner: Electric Blue active AI Receptionist badge + live waveform */}
+      {/* Realistic Samsung Galaxy S-Series Ultra Mockup */}
       <Interactive.Div
-        name="Solution header"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 16,
-          backgroundColor: "rgba(37, 99, 235, 0.16)",
-          border: "1px solid rgba(0, 180, 255, 0.5)",
-          borderRadius: 999,
-          padding: "14px 28px",
-          boxShadow: `0 12px 32px rgba(37, 99, 235, 0.2), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
-          opacity: interpolate(phoneSpring, [0, 0.5, 1], [0, 1, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        <LiveWaveform />
-        <span
-          style={{
-            fontFamily: DISPLAY_FONT,
-            fontSize: 28,
-            fontWeight: 700,
-            letterSpacing: "-0.01em",
-            color: COLORS.white,
-          }}
-        >
-          24/7 AI Receptionist Answered
-        </span>
-      </Interactive.Div>
-
-      {/* Sleek Mobile Dashboard Shell */}
-      <Interactive.Div
-        name="DashLead mobile dashboard"
+        name="Samsung Galaxy S Ultra frame"
         style={{
           position: "relative",
-          width: "100%",
-          flex: 1,
-          backgroundColor: COLORS.surface,
-          borderRadius: 56,
-          border: `1px solid ${COLORS.surfaceBorder}`,
-          padding: "32px 34px 36px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 24,
-          overflow: "hidden",
-          boxShadow: `0 40px 100px rgba(0, 0, 0, 0.78), 0 0 80px rgba(37, 99, 235, 0.14), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
-          translate: `0px ${interpolate(phoneSpring, [0, 1], [220, 0])}px`,
+          width: 880,
+          height: 1620,
+          borderRadius: 22,
+          padding: 10,
+          background:
+            "linear-gradient(145deg, #2B303B 0%, #1C1F26 45%, #12151B 100%)",
+          border: "1.5px solid rgba(255, 255, 255, 0.22)",
+          boxShadow:
+            "0 44px 110px rgba(0, 0, 0, 0.85), 0 0 90px rgba(37, 99, 235, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.25)",
+          translate: `0px ${interpolate(phoneSpring, [0, 1], [180, 0])}px`,
           opacity: interpolate(phoneSpring, [0, 0.3, 1], [0, 1, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
         }}
       >
-        {/* Dynamic island + Dashboard Top Bar */}
+        {/* Right-side hardware Volume Rocker & Power Button */}
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 22,
+            position: "absolute",
+            right: -6,
+            top: 320,
+            width: 5,
+            height: 164,
+            borderRadius: "0 4px 4px 0",
+            backgroundColor: "#2C313C",
+            border: "1px solid rgba(255, 255, 255, 0.18)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            right: -6,
+            top: 530,
+            width: 5,
+            height: 92,
+            borderRadius: "0 4px 4px 0",
+            backgroundColor: "#2C313C",
+            border: "1px solid rgba(255, 255, 255, 0.18)",
+          }}
+        />
+
+        {/* Inner OLED Screen */}
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            height: "100%",
+            borderRadius: 14,
+            overflow: "hidden",
+            backgroundColor: "#0B0E14",
+            border: "1px solid rgba(0, 0, 0, 0.8)",
           }}
         >
+          {/* Samsung One UI Top Status Bar + Centered 10px Punch-Hole Camera */}
           <div
             style={{
-              width: 190,
-              height: 36,
-              borderRadius: 999,
-              backgroundColor: COLORS.bg,
-              border: `1px solid ${COLORS.surfaceBorder}`,
-            }}
-          />
-          <div
-            style={{
-              width: "100%",
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 56,
+              zIndex: 20,
+              backgroundColor: statusBarBg,
+              padding: "0 28px",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              paddingBottom: 16,
-              borderBottom: `1px solid ${COLORS.surfaceBorder}`,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <span
+              style={{
+                fontFamily: MONO_FONT,
+                fontSize: 21,
+                fontWeight: 700,
+                color: "#FFFFFF",
+              }}
+            >
+              14:22
+            </span>
+
+            {/* Centered 10px circular punch-hole camera */}
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: 16,
+                width: 14,
+                height: 14,
+                marginLeft: -7,
+                borderRadius: "50%",
+                backgroundColor: "#000000",
+                border: "1.5px solid #1C1F26",
+                boxShadow: "inset 0 0 3px rgba(255,255,255,0.22)",
+              }}
+            />
+
+            {/* Right status icons: 5G + Signal Bars + Battery */}
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <span
+                style={{
+                  fontFamily: MONO_FONT,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#FFFFFF",
+                }}
+              >
+                5G
+              </span>
+              {/* Signal bars */}
               <div
                 style={{
-                  width: 58,
-                  height: 58,
-                  borderRadius: 16,
+                  display: "flex",
+                  alignItems: "flex-end",
+                  gap: 2.5,
+                  height: 16,
+                }}
+              >
+                {[6, 9, 13, 16].map((h, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      width: 3.5,
+                      height: h,
+                      borderRadius: 1,
+                      backgroundColor: "#FFFFFF",
+                    }}
+                  />
+                ))}
+              </div>
+              {/* Battery icon */}
+              <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                <div
+                  style={{
+                    width: 28,
+                    height: 15,
+                    borderRadius: 4,
+                    border: "1.8px solid rgba(255,255,255,0.85)",
+                    padding: 2,
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "86%",
+                      height: "100%",
+                      borderRadius: 1.5,
+                      backgroundColor: "#FFFFFF",
+                    }}
+                  />
+                </div>
+                <div
+                  style={{
+                    width: 2.5,
+                    height: 7,
+                    borderRadius: "0 2px 2px 0",
+                    backgroundColor: "rgba(255,255,255,0.85)",
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* PART 1: Samsung Incoming Call Answered by Luna */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              padding: "96px 42px 84px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "space-between",
+              background:
+                "radial-gradient(circle at 50% 28%, rgba(37, 99, 235, 0.22) 0%, rgba(16, 185, 129, 0.1) 45%, #0B0E14 82%)",
+              translate: `${-slideProgress * 100}% 0px`,
+            }}
+          >
+            {/* Top Glowing Pill: Luna • AI Receptionist Answered */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+                backgroundColor: isAnswered
+                  ? "rgba(37, 99, 235, 0.2)"
+                  : "rgba(255, 122, 0, 0.16)",
+                border: isAnswered
+                  ? "1px solid rgba(0, 180, 255, 0.55)"
+                  : "1px solid rgba(255, 122, 0, 0.5)",
+                borderRadius: 999,
+                padding: "12px 24px",
+                boxShadow: isAnswered
+                  ? `0 0 36px rgba(0, 180, 255, 0.28), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`
+                  : CARD_SHADOW,
+                scale: isAnswered
+                  ? `${interpolate(pickupSpring, [0, 0.5, 1], [0.9, 1.05, 1])}`
+                  : "1",
+              }}
+            >
+              <div
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 11,
                   overflow: "hidden",
                   backgroundColor: COLORS.white,
-                  border: "1px solid rgba(255, 255, 255, 0.24)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -272,483 +537,448 @@ const Scene3SolutionInner: React.FC = () => {
                     width: "100%",
                     height: "100%",
                     objectFit: "cover",
-                    objectPosition: "center center",
                     scale: "0.96",
                   }}
                 />
               </div>
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span
-                  style={{
-                    fontFamily: DISPLAY_FONT,
-                    fontSize: 32,
-                    fontWeight: 800,
-                    color: COLORS.white,
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  DashLead
-                </span>
-                <span
-                  style={{
-                    fontFamily: MONO_FONT,
-                    fontSize: 20,
-                    fontWeight: 600,
-                    color: COLORS.blueBright,
-                  }}
-                >
-                  AI RECEPTIONIST • ACTIVE
-                </span>
-              </div>
+              <span
+                style={{
+                  fontFamily: DISPLAY_FONT,
+                  fontSize: 25,
+                  fontWeight: 700,
+                  color: COLORS.white,
+                }}
+              >
+                {isAnswered
+                  ? "Luna • AI Receptionist Answered"
+                  : "Incoming Call • Routing to Luna"}
+              </span>
             </div>
+
+            {/* Caller Identity + Live Call Timer */}
             <div
               style={{
                 display: "flex",
+                flexDirection: "column",
                 alignItems: "center",
-                gap: 8,
-                backgroundColor: "rgba(37, 99, 235, 0.18)",
-                border: "1px solid rgba(0, 180, 255, 0.5)",
-                borderRadius: 999,
-                padding: "10px 20px",
+                gap: 18,
+              }}
+            >
+              {/* Avatar + Pulsing Call Ring */}
+              <div
+                style={{
+                  position: "relative",
+                  width: 148,
+                  height: 148,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: -14,
+                    borderRadius: "50%",
+                    border: isAnswered
+                      ? "2px solid rgba(16, 185, 129, 0.55)"
+                      : "2px solid rgba(255, 122, 0, 0.5)",
+                    scale: `${isAnswered ? 1.05 : 1 + ringPulse * 0.16}`,
+                    opacity: isAnswered ? 0.65 : 1 - ringPulse * 0.5,
+                  }}
+                />
+                <div
+                  style={{
+                    width: 148,
+                    height: 148,
+                    borderRadius: "50%",
+                    backgroundColor: "#171D28",
+                    border: "2px solid rgba(255, 255, 255, 0.18)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontFamily: DISPLAY_FONT,
+                    fontSize: 52,
+                    fontWeight: 800,
+                    color: COLORS.white,
+                  }}
+                >
+                  CT
+                </div>
+              </div>
+
+              <div
+                style={{
+                  fontFamily: DISPLAY_FONT,
+                  fontSize: 52,
+                  fontWeight: 800,
+                  letterSpacing: "-0.02em",
+                  color: COLORS.white,
+                }}
+              >
+                +27 82 491 3302
+              </div>
+
+              <div
+                style={{
+                  fontFamily: DISPLAY_FONT,
+                  fontSize: 28,
+                  fontWeight: 500,
+                  color: COLORS.textSecondary,
+                }}
+              >
+                Cape Town, South Africa
+              </div>
+
+              {/* Status / Live Call Timer */}
+              <div
+                style={{
+                  marginTop: 4,
+                  backgroundColor: isAnswered
+                    ? "rgba(16, 185, 129, 0.16)"
+                    : "rgba(255, 255, 255, 0.08)",
+                  border: isAnswered
+                    ? "1px solid rgba(16, 185, 129, 0.5)"
+                    : `1px solid ${COLORS.surfaceBorder}`,
+                  borderRadius: 999,
+                  padding: "10px 28px",
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: MONO_FONT,
+                    fontSize: 28,
+                    fontWeight: 700,
+                    color: isAnswered ? COLORS.emerald : COLORS.amber,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {isAnswered ? `CONNECTED • ${formattedTimer}` : "RINGING..."}
+                </span>
+              </div>
+            </div>
+
+            {/* Voice Waveform */}
+            <LunaVoiceWaveform active={isAnswered} />
+
+            {/* Live Voice Caption Card OR Ringing Buttons */}
+            <div style={{ width: "100%", minHeight: 230, position: "relative" }}>
+              {/* Ringing Call Controls (pre-pickup) */}
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-around",
+                  opacity: interpolate(pickupSpring, [0, 0.4], [1, 0], {
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  }),
+                }}
+              >
+                <div
+                  style={{
+                    width: 108,
+                    height: 108,
+                    borderRadius: "50%",
+                    backgroundColor: "#EF4444",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    boxShadow: "0 14px 36px rgba(239, 68, 68, 0.35)",
+                  }}
+                >
+                  <PhoneIcon size={42} color="#FFFFFF" />
+                </div>
+                <div
+                  style={{
+                    width: 108,
+                    height: 108,
+                    borderRadius: "50%",
+                    backgroundColor: "#10B981",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    scale: `${1 + ringPulse * 0.08}`,
+                    boxShadow: "0 14px 36px rgba(16, 185, 129, 0.4)",
+                  }}
+                >
+                  <PhoneIcon size={42} color="#FFFFFF" />
+                </div>
+              </div>
+
+              {/* Luna Live Voice Caption Card (post-pickup) */}
+              <div
+                style={{
+                  position: "relative",
+                  backgroundColor: COLORS.surface,
+                  border: "1px solid rgba(0, 180, 255, 0.45)",
+                  borderRadius: 28,
+                  padding: "28px 32px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 14,
+                  boxShadow: `0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
+                  opacity: interpolate(captionSpring, [0, 0.3, 1], [0, 1, 1], {
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  }),
+                  translate: `0px ${interpolate(captionSpring, [0, 1], [32, 0])}px`,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div
+                    style={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: "50%",
+                      backgroundColor: COLORS.blueBright,
+                      boxShadow: `0 0 10px ${COLORS.blueBright}`,
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontFamily: MONO_FONT,
+                      fontSize: 20,
+                      fontWeight: 700,
+                      color: COLORS.blueBright,
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    LUNA VOICE TRANSCRIPT
+                  </span>
+                </div>
+                <span
+                  style={{
+                    fontFamily: DISPLAY_FONT,
+                    fontSize: 31,
+                    fontWeight: 600,
+                    lineHeight: 1.35,
+                    color: COLORS.white,
+                  }}
+                >
+                  &ldquo;Hi! I can help with your urgent callout in Sea Point
+                  today — sending your quote on WhatsApp now.&rdquo;
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* PART 2: Real WhatsApp Dark Mode Chat */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              paddingTop: 56, // below One UI status bar
+              display: "flex",
+              flexDirection: "column",
+              backgroundColor: "#0B141A",
+              translate: `${(1 - slideProgress) * 100}% 0px`,
+            }}
+          >
+            {/* Top WhatsApp Header (#202C33) */}
+            <div
+              style={{
+                backgroundColor: "#202C33",
+                padding: "16px 22px 18px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.06)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                <ArrowLeftIcon size={30} color="#E9EDEF" />
+                <div
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: "50%",
+                    backgroundColor: "#2A3942",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontFamily: DISPLAY_FONT,
+                    fontSize: 24,
+                    fontWeight: 700,
+                    color: "#E9EDEF",
+                    flexShrink: 0,
+                  }}
+                >
+                  CT
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <span
+                    style={{
+                      fontFamily: DISPLAY_FONT,
+                      fontSize: 29,
+                      fontWeight: 700,
+                      color: "#E9EDEF",
+                    }}
+                  >
+                    +27 82 491 3302
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: DISPLAY_FONT,
+                      fontSize: 21,
+                      fontWeight: 500,
+                      color: "#8696A0",
+                    }}
+                  >
+                    online
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
+                <VideoCallIcon size={28} color="#AEBAC1" />
+                <CallOutlineIcon size={25} color="#AEBAC1" />
+                <MoreVerticalIcon size={26} color="#AEBAC1" />
+              </div>
+            </div>
+
+            {/* Chat Wallpaper (#0B141A) + Doodle Pattern */}
+            <div
+              style={{
+                flex: 1,
+                position: "relative",
+                backgroundColor: "#0B141A",
+                backgroundImage: WHATSAPP_DOODLE_SVG,
+                padding: "26px 24px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 24,
+              }}
+            >
+              {/* Centered TODAY pill */}
+              <div
+                style={{
+                  alignSelf: "center",
+                  backgroundColor: "#182229",
+                  borderRadius: 12,
+                  padding: "8px 20px",
+                  marginBottom: 8,
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: MONO_FONT,
+                    fontSize: 18,
+                    fontWeight: 700,
+                    color: "#8696A0",
+                    letterSpacing: "0.06em",
+                  }}
+                >
+                  TODAY
+                </span>
+              </div>
+
+              {/* Outgoing Business Bubble 1 */}
+              <OutgoingBubble
+                text="Hi! Following up from your call with Luna — here's your Sea Point callout quote."
+                time="14:22"
+                startFrame={slideEnd + Math.round(0.1 * fps)}
+              />
+
+              {/* Incoming Customer Bubble */}
+              <IncomingBubble
+                text="Awesome, can you lock in today at 14:00?"
+                time="14:22"
+                startFrame={slideEnd + Math.round(1.05 * fps)}
+              />
+
+              {/* Outgoing Business Bubble 2 */}
+              <OutgoingBubble
+                text="Booked! R4,200 quote confirmed for 14:00 today."
+                time="14:23"
+                startFrame={slideEnd + Math.round(2.05 * fps)}
+              />
+            </div>
+
+            {/* Bottom WhatsApp Input Bar */}
+            <div
+              style={{
+                backgroundColor: "#0B141A",
+                backgroundImage: WHATSAPP_DOODLE_SVG,
+                padding: "12px 18px 46px",
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
               }}
             >
               <div
                 style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  backgroundColor: COLORS.blueBright,
-                  boxShadow: `0 0 10px ${COLORS.blueBright}`,
-                }}
-              />
-              <span
-                style={{
-                  fontFamily: MONO_FONT,
-                  fontSize: 20,
-                  fontWeight: 700,
-                  color: COLORS.blueBright,
+                  flex: 1,
+                  height: 72,
+                  borderRadius: 999,
+                  backgroundColor: "#2A3942",
+                  padding: "0 22px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
                 }}
               >
-                LIVE
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 1. Incoming Missed-Call Notification Banner */}
-        <div
-          style={{
-            backgroundColor: COLORS.bg,
-            border: "1px solid rgba(255, 122, 0, 0.55)",
-            borderRadius: 26,
-            padding: "22px 26px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            opacity: interpolate(notifSpring, [0, 0.3, 1], [0, 1, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-            translate: `0px ${interpolate(notifSpring, [0, 1], [-48, 0])}px`,
-            scale: `${interpolate(notifSpring, [0, 1], [0.92, 1])}`,
-            boxShadow: `0 14px 36px rgba(255, 122, 0, 0.16), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div
-              style={{
-                width: 56,
-                height: 56,
-                borderRadius: 16,
-                backgroundColor: "rgba(255, 122, 0, 0.16)",
-                border: "1px solid rgba(255, 122, 0, 0.4)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <PhoneMissedIcon size={28} color={COLORS.orange} />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span
-                style={{
-                  fontFamily: DISPLAY_FONT,
-                  fontSize: 28,
-                  fontWeight: 700,
-                  color: COLORS.white,
-                }}
-              >
-                Incoming Call Missed
-              </span>
-              <span
-                style={{
-                  fontFamily: MONO_FONT,
-                  fontSize: 21,
-                  color: COLORS.textSecondary,
-                }}
-              >
-                +27 82 491 3302 • 14:22
-              </span>
-            </div>
-          </div>
-          <span
-            style={{
-              fontFamily: MONO_FONT,
-              fontSize: 20,
-              fontWeight: 700,
-              color: COLORS.amber,
-              backgroundColor: "rgba(245, 158, 11, 0.14)",
-              border: "1px solid rgba(245, 158, 11, 0.45)",
-              borderRadius: 999,
-              padding: "6px 14px",
-            }}
-          >
-            URGENT
-          </span>
-        </div>
-
-        {/* 2. WhatsApp Thread Panel */}
-        <div
-          style={{
-            flex: 1,
-            backgroundColor: COLORS.bg,
-            border: `1px solid ${COLORS.surfaceBorder}`,
-            borderRadius: 30,
-            padding: "26px 26px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            gap: 18,
-            boxShadow: `inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <WhatsAppIcon size={26} color={COLORS.blueBright} />
-                <span
-                  style={{
-                    fontFamily: MONO_FONT,
-                    fontSize: 21,
-                    fontWeight: 700,
-                    color: COLORS.blueBright,
-                    letterSpacing: "0.05em",
-                  }}
-                >
-                  WHATSAPP AI THREAD • 0.8s
-                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                  <EmojiIcon size={30} color="#8696A0" />
+                  <span
+                    style={{
+                      fontFamily: DISPLAY_FONT,
+                      fontSize: 28,
+                      color: "#8696A0",
+                    }}
+                  >
+                    Message
+                  </span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+                  <PaperclipIcon size={27} color="#8696A0" />
+                  <CameraIcon size={27} color="#8696A0" />
+                </div>
               </div>
-              <span
-                style={{
-                  fontFamily: MONO_FONT,
-                  fontSize: 19,
-                  color: COLORS.textSecondary,
-                }}
-              >
-                AUTO-QUALIFYING
-              </span>
-            </div>
 
-            <TypingDots />
-
-            {/* Outgoing AI WhatsApp bubble */}
-            <div
-              style={{
-                alignSelf: "flex-end",
-                maxWidth: "90%",
-                backgroundColor: "rgba(37, 99, 235, 0.16)",
-                border: "1px solid rgba(0, 180, 255, 0.5)",
-                borderRadius: "28px 28px 6px 28px",
-                padding: "22px 26px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-                opacity: interpolate(aiMsgSpring, [0, 0.3, 1], [0, 1, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                }),
-                scale: `${interpolate(aiMsgSpring, [0, 1], [0.88, 1])}`,
-                translate: `0px ${interpolate(aiMsgSpring, [0, 1], [28, 0])}px`,
-                transformOrigin: "bottom right",
-              }}
-            >
-              <span
+              <div
                 style={{
-                  fontFamily: DISPLAY_FONT,
-                  fontSize: 33,
-                  fontWeight: 600,
-                  lineHeight: 1.32,
-                  color: COLORS.white,
+                  width: 72,
+                  height: 72,
+                  borderRadius: "50%",
+                  backgroundColor: "#00A884",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  boxShadow: "0 4px 14px rgba(0, 168, 132, 0.35)",
                 }}
               >
-                Hi! Sorry we missed your call — how can we help?
-              </span>
-              <span
-                style={{
-                  alignSelf: "flex-end",
-                  fontFamily: MONO_FONT,
-                  fontSize: 19,
-                  color: COLORS.blueBright,
-                }}
-              >
-                DashLead AI • 14:22 ✓✓
-              </span>
-            </div>
-
-            {/* Customer quick reply */}
-            <div
-              style={{
-                alignSelf: "flex-start",
-                maxWidth: "88%",
-                backgroundColor: COLORS.surface,
-                border: `1px solid ${COLORS.surfaceBorder}`,
-                borderRadius: "28px 28px 28px 6px",
-                padding: "22px 26px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
-                opacity: interpolate(replySpring, [0, 0.3, 1], [0, 1, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                }),
-                scale: `${interpolate(replySpring, [0, 1], [0.88, 1])}`,
-                translate: `0px ${interpolate(replySpring, [0, 1], [28, 0])}px`,
-                transformOrigin: "bottom left",
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: DISPLAY_FONT,
-                  fontSize: 31,
-                  fontWeight: 500,
-                  lineHeight: 1.32,
-                  color: COLORS.white,
-                }}
-              >
-                Need an urgent callout in Sea Point today — can you quote?
-              </span>
-              <span
-                style={{
-                  fontFamily: MONO_FONT,
-                  fontSize: 19,
-                  color: COLORS.textSecondary,
-                }}
-              >
-                Caller • 14:23
-              </span>
-            </div>
-
-            {/* AI Instant Quote reply */}
-            <div
-              style={{
-                alignSelf: "flex-end",
-                maxWidth: "88%",
-                backgroundColor: "rgba(16, 185, 129, 0.14)",
-                border: "1px solid rgba(16, 185, 129, 0.5)",
-                borderRadius: "28px 28px 6px 28px",
-                padding: "22px 26px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
-                opacity: interpolate(aiQuoteSpring, [0, 0.3, 1], [0, 1, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                }),
-                scale: `${interpolate(aiQuoteSpring, [0, 1], [0.88, 1])}`,
-                translate: `0px ${interpolate(aiQuoteSpring, [0, 1], [28, 0])}px`,
-                transformOrigin: "bottom right",
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: DISPLAY_FONT,
-                  fontSize: 31,
-                  fontWeight: 600,
-                  lineHeight: 1.32,
-                  color: COLORS.white,
-                }}
-              >
-                On it! Sent a R4,200 quote &amp; today&apos;s 14:00 slot.
-              </span>
-              <span
-                style={{
-                  alignSelf: "flex-end",
-                  fontFamily: MONO_FONT,
-                  fontSize: 19,
-                  color: COLORS.emerald,
-                }}
-              >
-                DashLead AI • 14:23 ✓✓
-              </span>
+                <MicIcon size={30} color="#FFFFFF" />
+              </div>
             </div>
           </div>
 
-          {/* Extracted tags bar at bottom of thread */}
+          {/* Samsung One UI Bottom Gesture Swipe Bar */}
           <div
             style={{
+              position: "absolute",
+              bottom: 12,
+              left: 0,
+              right: 0,
+              zIndex: 25,
               display: "flex",
-              alignItems: "center",
-              gap: 12,
-              flexWrap: "wrap",
-              paddingTop: 14,
-              borderTop: `1px solid ${COLORS.surfaceBorder}`,
-              opacity: interpolate(jobCardSpring, [0, 0.4, 1], [0, 1, 1], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              }),
+              justifyContent: "center",
+              pointerEvents: "none",
             }}
           >
-            <span
+            <div
               style={{
-                fontFamily: MONO_FONT,
-                fontSize: 19,
-                fontWeight: 600,
-                color: COLORS.orange,
-                backgroundColor: "rgba(255, 122, 0, 0.12)",
-                border: "1px solid rgba(255, 122, 0, 0.38)",
+                width: 240,
+                height: 6,
                 borderRadius: 999,
-                padding: "8px 16px",
+                backgroundColor: "rgba(255, 255, 255, 0.48)",
               }}
-            >
-              ✓ Urgent Callout
-            </span>
-            <span
-              style={{
-                fontFamily: MONO_FONT,
-                fontSize: 19,
-                fontWeight: 600,
-                color: COLORS.blueBright,
-                backgroundColor: "rgba(0, 180, 255, 0.12)",
-                border: "1px solid rgba(0, 180, 255, 0.35)",
-                borderRadius: 999,
-                padding: "8px 16px",
-              }}
-            >
-              ✓ Cape Town
-            </span>
-            <span
-              style={{
-                fontFamily: MONO_FONT,
-                fontSize: 19,
-                fontWeight: 600,
-                color: COLORS.emerald,
-                backgroundColor: "rgba(16, 185, 129, 0.12)",
-                border: "1px solid rgba(16, 185, 129, 0.35)",
-                borderRadius: 999,
-                padding: "8px 16px",
-              }}
-            >
-              ✓ Quote: R4,200
-            </span>
+            />
           </div>
         </div>
-
-        {/* 3. Auto-Captured Job Card */}
-        <Interactive.Div
-          name="Auto-captured job card"
-          style={{
-            backgroundColor: COLORS.surfaceElevated,
-            border: "1px solid rgba(16, 185, 129, 0.65)",
-            borderRadius: 30,
-            padding: "28px 30px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 18,
-            boxShadow: `0 20px 50px rgba(16, 185, 129, 0.18), inset 0 1px 0 ${COLORS.surfaceTopHighlight}`,
-            opacity: interpolate(jobCardSpring, [0, 0.25, 1], [0, 1, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-            scale: `${interpolate(jobCardSpring, [0, 1], [0.86, 1])}`,
-            translate: `0px ${interpolate(jobCardSpring, [0, 1], [64, 0])}px`,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <CheckCircleIcon size={28} color={COLORS.emerald} />
-              <span
-                style={{
-                  fontFamily: MONO_FONT,
-                  fontSize: 21,
-                  fontWeight: 700,
-                  color: COLORS.emerald,
-                  letterSpacing: "0.06em",
-                }}
-              >
-                QUOTE SENT
-              </span>
-            </div>
-            <span
-              style={{
-                fontFamily: MONO_FONT,
-                fontSize: 21,
-                fontWeight: 700,
-                color: COLORS.blueBright,
-                backgroundColor: "rgba(37, 99, 235, 0.18)",
-                border: "1px solid rgba(0, 180, 255, 0.45)",
-                borderRadius: 999,
-                padding: "6px 16px",
-              }}
-            >
-              NEW LEAD
-            </span>
-          </div>
-
-          <div
-            style={{
-              fontFamily: DISPLAY_FONT,
-              fontSize: 38,
-              fontWeight: 800,
-              lineHeight: 1.2,
-              letterSpacing: "-0.02em",
-              color: COLORS.white,
-            }}
-          >
-            Urgent Callout • Cape Town • Quote Sent
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              paddingTop: 12,
-              borderTop: `1px solid ${COLORS.surfaceBorder}`,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: MONO_FONT,
-                fontSize: 24,
-                fontWeight: 700,
-                color: COLORS.emerald,
-              }}
-            >
-              Est. Value: R4,200
-            </span>
-            <span
-              style={{
-                fontFamily: MONO_FONT,
-                fontSize: 22,
-                color: COLORS.textSecondary,
-              }}
-            >
-              Ready to book →
-            </span>
-          </div>
-        </Interactive.Div>
       </Interactive.Div>
     </div>
   );
