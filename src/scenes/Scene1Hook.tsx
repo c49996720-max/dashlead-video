@@ -312,16 +312,9 @@ const Scene1HookInner: React.FC = () => {
     config: { damping: 15, stiffness: 210, mass: 0.7 },
   });
 
-  // Continuous Ken Burns scale + pan across 0:00 -> 6.60s (seamless into Scene 2)
-  const bgScale = interpolate(frame, [0, durationInFrames], [1.19, 1.22], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const bgTranslateX = interpolate(frame, [0, durationInFrames], [-14, -4], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const bgTranslateY = interpolate(frame, [0, durationInFrames], [0, -8], {
+  // Continuous Ken Burns scale 1.0 at 0:00 -> 1.08 at 0:17.5 (anchored at center)
+  // Scene 1 spans 0..396f of 1050f (0:00 -> 0:17.5), reaching 1.0302 at frame 396
+  const bgScale = interpolate(frame, [0, durationInFrames], [1.0, 1.0302], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -339,15 +332,13 @@ const Scene1HookInner: React.FC = () => {
         src={staticFile("IMG_1759.JPG")}
         style={{
           position: "absolute",
-          top: "-1%",
-          left: 0,
+          inset: 0,
           width: "100%",
-          height: "104%",
+          height: "100%",
           objectFit: "cover",
-          objectPosition: "center bottom",
+          objectPosition: "center center",
           scale: `${bgScale}`,
-          translate: `${bgTranslateX}px ${bgTranslateY}px`,
-          transformOrigin: "center bottom",
+          transformOrigin: "center center",
         }}
       />
       <div

@@ -181,16 +181,8 @@ const Scene2ProblemInner: React.FC = () => {
     }
   );
 
-  // Continuous Ken Burns scale + pan continuing seamlessly from Scene 1 (6.60s -> 17.65s)
-  const bgScale = interpolate(frame, [0, durationInFrames], [1.22, 1.28], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const bgTranslateX = interpolate(frame, [0, durationInFrames], [-4, 14], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const bgTranslateY = interpolate(frame, [0, durationInFrames], [-8, -22], {
+  // Continuous Ken Burns scale continuing seamlessly from 1.0302 at 6.60s to 1.08 at 17.50s (local 654f)
+  const bgScale = interpolate(frame, [0, Math.round(10.9 * fps)], [1.0302, 1.08], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -209,15 +201,13 @@ const Scene2ProblemInner: React.FC = () => {
         src={staticFile("IMG_1759.JPG")}
         style={{
           position: "absolute",
-          top: "-1%",
-          left: 0,
+          inset: 0,
           width: "100%",
-          height: "104%",
+          height: "100%",
           objectFit: "cover",
-          objectPosition: "center bottom",
+          objectPosition: "center center",
           scale: `${bgScale}`,
-          translate: `${bgTranslateX}px ${bgTranslateY}px`,
-          transformOrigin: "center bottom",
+          transformOrigin: "center center",
         }}
       />
       <div
