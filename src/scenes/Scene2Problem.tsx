@@ -134,24 +134,24 @@ const Scene2ProblemInner: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  // Synced to voiceover: cards finish at ~12.98s (local 6.38s), closer lands on "By 8 PM..." at ~13.73s (local 7.13s)
-  const recedeStart = Math.round(6.65 * fps);
-  const recedeEnd = Math.round(7.15 * fps);
+  // Fully fade out the 4 stacked pain-point pills to 0% opacity before the closer card animates in (~0:13.6s -> local 7.0s)
+  const recedeStart = Math.round(6.45 * fps);
+  const recedeEnd = Math.round(7.0 * fps);
 
-  const stackOpacity = interpolate(frame, [recedeStart, recedeEnd], [1, 0.22], {
+  const stackOpacity = interpolate(frame, [recedeStart, recedeEnd], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.bezier(0.22, 1, 0.36, 1),
+    easing: Easing.bezier(0.4, 0, 0.2, 1),
   });
-  const stackScale = interpolate(frame, [recedeStart, recedeEnd], [1, 0.88], {
+  const stackScale = interpolate(frame, [recedeStart, recedeEnd], [1, 0.92], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.bezier(0.22, 1, 0.36, 1),
+    easing: Easing.bezier(0.4, 0, 0.2, 1),
   });
-  const stackY = interpolate(frame, [recedeStart, recedeEnd], [0, -140], {
+  const stackY = interpolate(frame, [recedeStart, recedeEnd], [0, -64], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.bezier(0.22, 1, 0.36, 1),
+    easing: Easing.bezier(0.4, 0, 0.2, 1),
   });
 
   const closerSpring = spring({
@@ -181,7 +181,16 @@ const Scene2ProblemInner: React.FC = () => {
     }
   );
 
-  const bgScale = interpolate(frame, [0, durationInFrames], [1.25, 1.19], {
+  // Continuous Ken Burns scale + pan continuing seamlessly from Scene 1 (6.60s -> 17.65s)
+  const bgScale = interpolate(frame, [0, durationInFrames], [1.22, 1.28], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const bgTranslateX = interpolate(frame, [0, durationInFrames], [-4, 14], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const bgTranslateY = interpolate(frame, [0, durationInFrames], [-8, -22], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -200,12 +209,14 @@ const Scene2ProblemInner: React.FC = () => {
         src={staticFile("IMG_1759.JPG")}
         style={{
           position: "absolute",
-          inset: 0,
+          top: "-1%",
+          left: 0,
           width: "100%",
-          height: "100%",
+          height: "104%",
           objectFit: "cover",
           objectPosition: "center bottom",
           scale: `${bgScale}`,
+          translate: `${bgTranslateX}px ${bgTranslateY}px`,
           transformOrigin: "center bottom",
         }}
       />
@@ -241,7 +252,7 @@ const Scene2ProblemInner: React.FC = () => {
             opacity: interpolate(
               frame,
               [0, 18, recedeStart, recedeEnd],
-              [0, 1, 1, 0.25],
+              [0, 1, 1, 0],
               {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",

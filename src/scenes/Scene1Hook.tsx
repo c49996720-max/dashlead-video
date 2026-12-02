@@ -312,7 +312,16 @@ const Scene1HookInner: React.FC = () => {
     config: { damping: 15, stiffness: 210, mass: 0.7 },
   });
 
-  const bgScale = interpolate(frame, [0, durationInFrames], [1.19, 1.25], {
+  // Continuous Ken Burns scale + pan across 0:00 -> 6.60s (seamless into Scene 2)
+  const bgScale = interpolate(frame, [0, durationInFrames], [1.19, 1.22], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const bgTranslateX = interpolate(frame, [0, durationInFrames], [-14, -4], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const bgTranslateY = interpolate(frame, [0, durationInFrames], [0, -8], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -323,7 +332,6 @@ const Scene1HookInner: React.FC = () => {
         position: "absolute",
         inset: 0,
         overflow: "hidden",
-        opacity: exitOpacity,
       }}
     >
       {/* Full-bleed tradesman photo background + rich dark vignette */}
@@ -331,12 +339,14 @@ const Scene1HookInner: React.FC = () => {
         src={staticFile("IMG_1759.JPG")}
         style={{
           position: "absolute",
-          inset: 0,
+          top: "-1%",
+          left: 0,
           width: "100%",
-          height: "100%",
+          height: "104%",
           objectFit: "cover",
           objectPosition: "center bottom",
           scale: `${bgScale}`,
+          translate: `${bgTranslateX}px ${bgTranslateY}px`,
           transformOrigin: "center bottom",
         }}
       />
@@ -357,6 +367,7 @@ const Scene1HookInner: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
+          opacity: exitOpacity,
           translate: `0px ${exitY}px`,
         }}
       >
